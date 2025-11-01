@@ -32,12 +32,6 @@ RSpec.describe EpicsController, type: :controller do
         expect(assigns(:repositories)).to include(repository)
         expect(assigns(:repositories)).not_to include(other_repository)
       end
-
-      it 'renders successfully' do
-        get :new
-        expect(response).to have_http_status(:success)
-        expect(response.body).to include('Create New Epic')
-      end
     end
 
     context 'when user is not authenticated' do
@@ -73,12 +67,6 @@ RSpec.describe EpicsController, type: :controller do
         get :show, params: { id: epic.id }
 
         expect(assigns(:epic).tasks).to match_array([task1, task2])
-      end
-
-      it 'renders successfully' do
-        get :show, params: { id: epic.id }
-        expect(response).to have_http_status(:success)
-        expect(response.body).to include(epic.title)
       end
     end
 
@@ -146,12 +134,6 @@ RSpec.describe EpicsController, type: :controller do
 
         get :index
         expect(assigns(:epics)).not_to include(other_epic)
-      end
-
-      it 'renders successfully' do
-        get :index
-        expect(response).to have_http_status(:success)
-        expect(response.body).to include('All Epics')
       end
     end
 

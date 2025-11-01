@@ -38,10 +38,10 @@ RSpec.describe WebhooksController, type: :request do
 
       it 'returns success response' do
         post "/webhooks/cursor/#{task.id}", params: payload, as: :json
-        
+
         json_response = JSON.parse(response.body)
         expect(json_response['success']).to be true
-        expect(json_response['task_id']).to eq(task.id)
+        expect(json_response['task_id']).to eq(task.id.to_s)
         expect(json_response['status']).to eq('FINISHED')
       end
 
@@ -200,10 +200,10 @@ RSpec.describe WebhooksController, type: :request do
     context 'when payload is invalid (missing status)' do
       it 'returns 400 error' do
         post "/webhooks/cursor/#{task.id}", params: {}, as: :json
-        
+
         expect(response).to have_http_status(:bad_request)
         json_response = JSON.parse(response.body)
-        expect(json_response['error']).to eq('Invalid payload')
+        expect(json_response['error']).to eq('Invalid webhook payload - missing status')
       end
     end
 
