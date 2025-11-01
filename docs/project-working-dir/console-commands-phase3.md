@@ -16,7 +16,7 @@ cred = Credential.create!(
 )
 
 # Initialize service
-gh = Services::GithubService.new(cred)
+gh = GithubService.new(cred)
 
 # Test methods
 gh.infer_base_branch('landovsky/orchestra-ai')
@@ -42,7 +42,7 @@ cred = Credential.create!(
 )
 
 # Initialize service
-cursor = Services::CursorAgentService.new(cred)
+cursor = CursorAgentService.new(cred)
 
 # Create minimal test task
 task = Task.create!(
@@ -74,7 +74,7 @@ cred = Credential.create!(
 )
 
 # Initialize service
-llm = Services::LlmService.new(cred)
+llm = LlmService.new(cred)
 
 # Generate spec
 spec = llm.generate_spec(

@@ -202,9 +202,9 @@ puts "Step 6: Initializing Cursor service"
 puts "-" * 80
 
 begin
-  cursor_service = Services::CursorAgentService.new(cursor_credential)
+  cursor_service = CursorAgentService.new(cursor_credential)
   puts "✓ Cursor service initialized successfully"
-  puts "  API Endpoint: #{Services::CursorAgentService::CURSOR_API_ENDPOINT}"
+  puts "  API Endpoint: #{CursorAgentService::CURSOR_API_ENDPOINT}"
   puts "  Credential ID: #{cursor_credential.id}"
 rescue => e
   puts "❌ Failed to initialize Cursor service: #{e.message}"
@@ -250,13 +250,13 @@ begin
     webhook_url: webhook_url_final,
     branch_name: branch_name
   )
-  
+
   puts "✓ SUCCESS: Agent launched successfully!"
   puts
   puts "Response from Cursor API:"
   puts JSON.pretty_generate(result)
   puts
-  
+
   # Extract agent ID if available
   agent_id = result['id'] || result['agentId'] || result['agent_id']
   if agent_id
@@ -267,16 +267,16 @@ begin
     puts "  - Monitor webhook callbacks (if TEST_WEBHOOK_URL is set)"
     puts "  - Watch for PR creation on GitHub"
   end
-  
+
   success = true
-  
+
 rescue ArgumentError => e
   puts "❌ VALIDATION ERROR"
   puts "  Message: #{e.message}"
   puts
   puts "This indicates a problem with the test data setup."
   success = false
-  
+
 rescue StandardError => e
   puts "❌ API REQUEST FAILED"
   puts "  Message: #{e.message}"
@@ -395,7 +395,7 @@ puts "To test again from Rails console:"
 puts "  load 'script/test_cursor_service.rb'"
 puts
 puts "To test launch_agent manually from console:"
-puts "  cursor = Services::CursorAgentService.new(cursor_credential)"
+puts "  cursor = CursorAgentService.new(cursor_credential)"
 puts "  cursor.launch_agent("
 puts "    task: task,"
 puts "    webhook_url: 'https://your-url.ngrok.io/webhooks/cursor/\#{task.id}',"

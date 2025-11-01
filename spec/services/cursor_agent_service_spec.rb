@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe Services::CursorAgentService do
+RSpec.describe CursorAgentService do
   describe '#initialize' do
     let(:user) { create(:user) }
     let(:credential) { create(:credential, user: user, service_name: 'cursor_agent') }
@@ -11,7 +11,7 @@ RSpec.describe Services::CursorAgentService do
       it 'successfully initializes the service' do
         service = described_class.new(credential)
 
-        expect(service).to be_a(Services::CursorAgentService)
+        expect(service).to be_a(CursorAgentService)
         expect(service.credential).to eq(credential)
         expect(service.api_key).to eq(credential.api_key)
       end
@@ -104,7 +104,7 @@ RSpec.describe Services::CursorAgentService do
           },
           webhook: {
             url: webhook_url,
-            secret: Services::CursorAgentService::WEBHOOK_SECRET
+            secret: CursorAgentService::WEBHOOK_SECRET
           }
         }
 
@@ -451,12 +451,12 @@ RSpec.describe Services::CursorAgentService do
 
   describe 'constants' do
     it 'defines the correct API endpoint' do
-      expect(Services::CursorAgentService::CURSOR_API_ENDPOINT).to eq('https://api.cursor.com/v0')
+      expect(CursorAgentService::CURSOR_API_ENDPOINT).to eq('https://api.cursor.com/v0')
     end
 
     it 'defines a webhook secret constant' do
-      expect(Services::CursorAgentService::WEBHOOK_SECRET).to be_a(String)
-      expect(Services::CursorAgentService::WEBHOOK_SECRET).not_to be_empty
+      expect(CursorAgentService::WEBHOOK_SECRET).to be_a(String)
+      expect(CursorAgentService::WEBHOOK_SECRET).not_to be_empty
     end
   end
 end

@@ -10,22 +10,22 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
   let(:epic) { create(:epic, user: user, repository: repository, cursor_agent_credential: cursor_credential, base_branch: 'main') }
   let(:task) { create(:task, epic: epic, status: 'pending') }
 
-  let(:mock_cursor_service) { instance_double(Services::CursorAgentService) }
+  let(:mock_cursor_service) { instance_double(CursorAgentService) }
   let(:mock_agent_response) { { 'id' => 'agent-abc123' } }
 
   before do
     # Set APP_URL for webhook generation
     allow(ENV).to receive(:fetch).with('APP_URL', anything).and_return('http://localhost:3000')
-    
+
     # Mock the CursorAgentService
-    allow(Services::CursorAgentService).to receive(:new).with(cursor_credential).and_return(mock_cursor_service)
+    allow(CursorAgentService).to receive(:new).with(cursor_credential).and_return(mock_cursor_service)
     allow(mock_cursor_service).to receive(:launch_agent).and_return(mock_agent_response)
   end
 
   describe '.run!' do
     it 'successfully executes and returns result' do
       result = described_class.run!(task: task)
-      
+
       expect(result).to be_a(Hash)
       expect(result[:task]).to eq(task)
       expect(result[:agent_id]).to eq('agent-abc123')
@@ -34,26 +34,26 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
 
     it 'updates task status to running' do
       described_class.run!(task: task)
-      
+
       expect(task.reload.status).to eq('running')
     end
 
     it 'generates a branch name in the correct format' do
       described_class.run!(task: task)
-      
+
       task.reload
       expect(task.branch_name).to match(/^cursor-agent\/task-#{task.id}-[a-f0-9]{8}$/)
     end
 
     it 'saves the agent ID from Cursor API response' do
       described_class.run!(task: task)
-      
+
       expect(task.reload.cursor_agent_id).to eq('agent-abc123')
     end
 
     it 'calls CursorAgentService.launch_agent with correct parameters' do
       described_class.run!(task: task)
-      
+
       expect(mock_cursor_service).to have_received(:launch_agent).with(
         hash_including(
           task: task,
@@ -64,7 +64,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
 
     it 'logs the execution steps in debug_log' do
       described_class.run!(task: task)
-      
+
       task.reload
       expect(task.debug_log).to include('Starting task execution...')
       expect(task.debug_log).to include('Launching Cursor agent for branch:')
@@ -81,7 +81,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
         expect {
           described_class.run!(task: task)
         }.to raise_error(ActiveInteraction::InvalidInteractionError)
-        
+
         interaction = described_class.run(task: task)
         expect(interaction.valid?).to be false
         expect(interaction.errors[:task]).to include('epic must have a cursor agent credential configured')
@@ -93,7 +93,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
 
       it 'fails validation' do
         interaction = described_class.run(task: orphan_task)
-        
+
         expect(interaction.valid?).to be false
         expect(interaction.errors[:task]).to include('must have an associated epic')
       end
@@ -108,7 +108,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
         expect {
           described_class.run!(task: task)
         }.to raise_error(StandardError, /No agent ID returned from Cursor API/)
-        
+
         task.reload
         expect(task.status).to eq('failed')
         expect(task.debug_log).to include('Failed to launch Cursor agent')
@@ -124,7 +124,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
         expect {
           described_class.run!(task: task)
         }.to raise_error(StandardError, /API connection failed/)
-        
+
         task.reload
         expect(task.status).to eq('failed')
         expect(task.debug_log).to include('Failed to launch Cursor agent: API connection failed')
@@ -139,7 +139,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
       it 'generates unique branch names for the same task' do
         branch_name_1 = interaction.send(:generate_branch_name)
         branch_name_2 = interaction.send(:generate_branch_name)
-        
+
         expect(branch_name_1).not_to eq(branch_name_2)
         expect(branch_name_1).to start_with("cursor-agent/task-#{task.id}-")
         expect(branch_name_2).to start_with("cursor-agent/task-#{task.id}-")
@@ -147,7 +147,7 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
 
       it 'includes task ID in branch name' do
         branch_name = interaction.send(:generate_branch_name)
-        
+
         expect(branch_name).to include("task-#{task.id}")
       end
     end
@@ -155,21 +155,21 @@ RSpec.describe Tasks::Services::Execute, type: :interaction do
     describe '#generate_webhook_url' do
       it 'generates the correct webhook URL' do
         webhook_url = interaction.send(:generate_webhook_url)
-        
+
         expect(webhook_url).to eq("http://localhost:3000/webhooks/cursor/#{task.id}")
       end
 
       it 'uses APP_URL from environment' do
         allow(ENV).to receive(:fetch).with('APP_URL', anything).and_return('https://example.com')
-        
+
         webhook_url = interaction.send(:generate_webhook_url)
-        
+
         expect(webhook_url).to eq("https://example.com/webhooks/cursor/#{task.id}")
       end
 
       it 'includes task ID in webhook URL' do
         webhook_url = interaction.send(:generate_webhook_url)
-        
+
         expect(webhook_url).to end_with("/webhooks/cursor/#{task.id}")
       end
     end

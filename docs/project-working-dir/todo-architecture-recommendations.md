@@ -78,9 +78,9 @@ end
 ```
 
 **Well-Designed External Service Wrappers:**
-- `Services::CursorAgentService` - Cursor AI API integration
-- `Services::GithubService` - GitHub API via Octokit
-- `Services::LlmService` - Multi-provider LLM support (OpenAI, Claude, Gemini)
+- `CursorAgentService` - Cursor AI API integration
+- `GithubService` - GitHub API via Octokit
+- `LlmService` - Multi-provider LLM support (OpenAI, Claude, Gemini)
 - Each service encapsulates HTTP calls, error handling, response parsing
 
 **Validation at Service Boundary:**
@@ -456,7 +456,7 @@ end
 class Tasks::MergeJob < ApplicationJob
   def perform(task_id)
     task = Task.find(task_id)
-    github = Services::GithubService.new(task.epic.repository.github_credential)
+    github = GithubService.new(task.epic.repository.github_credential)
 
     # Update status
     Tasks::UpdateStatus.run!(task: task, new_status: 'merging',
@@ -660,7 +660,7 @@ RSpec.describe Tasks::ExecuteJob, type: :job do
 
   describe '#perform' do
     it 'launches cursor agent and updates task' do
-      expect(Services::CursorAgentService).to receive(:new)
+      expect(CursorAgentService).to receive(:new)
         .and_return(double(launch_agent: { 'id' => 'agent_123' }))
 
       Tasks::ExecuteJob.new.perform(task.id)
@@ -674,7 +674,7 @@ RSpec.describe Tasks::ExecuteJob, type: :job do
     it 'does not re-run for non-pending tasks' do
       task.update!(status: 'running')
 
-      expect(Services::CursorAgentService).not_to receive(:new)
+      expect(CursorAgentService).not_to receive(:new)
 
       Tasks::ExecuteJob.new.perform(task.id)
     end
@@ -691,7 +691,7 @@ end
 
 # app/jobs/tasks/execute_job.rb
 class Tasks::ExecuteJob < ApplicationJob
-  retry_on Services::CursorAgentService::ApiError, wait: :exponentially_longer, attempts: 3
+  retry_on CursorAgentService::ApiError, wait: :exponentially_longer, attempts: 3
   retry_on Net::OpenTimeout, wait: :exponentially_longer, attempts: 5
 
   discard_on ActiveRecord::RecordNotFound
@@ -740,7 +740,7 @@ end
 gem 'stoplight'
 
 # lib/services/cursor_agent_service.rb
-class Services::CursorAgentService
+class CursorAgentService
   def launch_agent(task:, webhook_url:, branch_name:)
     Stoplight("cursor-api") do
       # Existing HTTP call logic

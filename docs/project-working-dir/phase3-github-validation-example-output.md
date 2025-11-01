@@ -75,7 +75,7 @@ Next steps (for reference):
   - Task 3.3: Test delete_branch after merge
 
 To test other methods from console:
-  gh = Services::GithubService.new(credential)
+  gh = GithubService.new(credential)
   gh.infer_base_branch('owner/repo')
   # gh.merge_pull_request(task)  # Requires task with PR
   # gh.delete_branch(task)        # Requires task with branch
@@ -97,8 +97,8 @@ irb(main):002:0> cred = Credential.create!(
 )
 => #<Credential id: 1, user_id: 1, service_name: "github", name: "github_token", ...>
 
-irb(main):003:0> gh = Services::GithubService.new(cred)
-=> #<Services::GithubService:0x00007f8b8c123456 @credential=#<Credential id: 1...>, @client=#<Octokit::Client...>>
+irb(main):003:0> gh = GithubService.new(cred)
+=> #<GithubService:0x00007f8b8c123456 @credential=#<Credential id: 1...>, @client=#<Octokit::Client...>>
 
 irb(main):004:0> gh.infer_base_branch('landovsky/orchestra-ai')
 => "main"

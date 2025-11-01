@@ -1,6 +1,6 @@
 # Phase 3 - Task 3.2: Cursor Service Console Validation
 
-**Status:** ✅ COMPLETED  
+**Status:** ✅ COMPLETED
 **Date:** 2025-10-29
 
 ## Overview
@@ -138,7 +138,7 @@ task = Task.create!(
 
 ```ruby
 # Initialize Cursor service
-cursor = Services::CursorAgentService.new(cursor_cred)
+cursor = CursorAgentService.new(cursor_cred)
 
 # Launch agent
 result = cursor.launch_agent(
@@ -418,7 +418,7 @@ rails runner script/test_cursor_service.rb
 ```ruby
 user = User.first
 cursor_cred = user.credentials.find_by(service_name: 'cursor_agent')
-cursor = Services::CursorAgentService.new(cursor_cred)
+cursor = CursorAgentService.new(cursor_cred)
 epic = user.epics.last
 task = epic.tasks.first
 
@@ -448,7 +448,7 @@ tail -f log/development.log | grep webhook
 
 ---
 
-**Phase:** Phase 3 - Console-First Integration Testing  
-**Task:** 3.2 - Cursor Service Console Validation  
-**Status:** ✅ COMPLETED  
+**Phase:** Phase 3 - Console-First Integration Testing
+**Task:** 3.2 - Cursor Service Console Validation
+**Status:** ✅ COMPLETED
 **Date:** 2025-10-29

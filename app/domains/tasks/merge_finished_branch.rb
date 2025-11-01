@@ -13,7 +13,7 @@ module Tasks
       Rails.logger.info("[Merge] Task #{task.id}: Starting merge process for branch '#{task.branch_name}'")
 
       # Get GitHub credential from repository
-      github_service = Services::GithubService.new(task.epic.repository.github_credential)
+      github_service = GithubService.new(task.epic.repository.github_credential)
 
       # Merge the pull request
       begin
@@ -48,7 +48,7 @@ module Tasks
       end
 
       Rails.logger.info("[Merge] Task #{task.id}: Merge process completed successfully")
-      
+
       { task: outcome.result, merge_sha: merge_sha }
     end
 

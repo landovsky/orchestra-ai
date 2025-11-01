@@ -135,7 +135,7 @@ ngrok http 3000
 3. Launch Cursor agent with webhook URL:
 ```ruby
 task = Task.first
-cursor_service = Services::CursorAgentService.new(cursor_credential)
+cursor_service = CursorAgentService.new(cursor_credential)
 cursor_service.launch_agent(
   task: task,
   webhook_url: "https://your-ngrok-url.ngrok.io/webhooks/cursor/#{task.id}",
@@ -266,7 +266,7 @@ Task 5.3 is complete. Ready for Phase 7:
 
 ---
 
-**Status:** ✅ COMPLETED  
-**Date:** 2025-10-29  
-**Phase:** 5 (Task Execution Engine)  
+**Status:** ✅ COMPLETED
+**Date:** 2025-10-29
+**Phase:** 5 (Task Execution Engine)
 **Next Task:** 7.1 (Tasks::MergeJob)

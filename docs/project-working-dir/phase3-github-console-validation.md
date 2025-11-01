@@ -66,7 +66,7 @@ cred = Credential.create!(
 
 ### Step 2: Initialize GitHub Service
 ```ruby
-gh = Services::GithubService.new(cred)
+gh = GithubService.new(cred)
 ```
 
 ### Step 3: Test infer_base_branch Method

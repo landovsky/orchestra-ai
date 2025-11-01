@@ -9,7 +9,7 @@
 
 Automated test script that:
 - ✅ Verifies GitHub token is set in environment
-- ✅ Creates/finds test user and credential  
+- ✅ Creates/finds test user and credential
 - ✅ Initializes GitHub service
 - ✅ Tests `infer_base_branch` on multiple repositories
 - ✅ Tests error handling with invalid inputs
@@ -65,7 +65,7 @@ From `lib/services/github_service.rb`:
 **Example Usage:**
 ```ruby
 cred = Credential.create!(user: user, service_name: 'github', api_key: ENV['GITHUB_TOKEN'])
-gh = Services::GithubService.new(cred)
+gh = GithubService.new(cred)
 gh.infer_base_branch('landovsky/orchestra-ai')
 # => "main"
 ```
@@ -158,7 +158,7 @@ rails console
 # 2. Run commands from docs/console-commands-phase3.md
 user = User.first
 cred = Credential.create!(user: user, service_name: 'github', api_key: ENV['GITHUB_TOKEN'])
-gh = Services::GithubService.new(cred)
+gh = GithubService.new(cred)
 gh.infer_base_branch('landovsky/orchestra-ai')
 ```
 
@@ -186,6 +186,6 @@ Then proceed to Phase 4: Manual Epic Creation & Basic Interactions
 
 ---
 
-**Status:** ✅ COMPLETED  
-**Date:** 2025-10-29  
+**Status:** ✅ COMPLETED
+**Date:** 2025-10-29
 **Phase:** Phase 3 - Console-First Integration Testing

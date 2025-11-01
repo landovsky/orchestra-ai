@@ -12,7 +12,7 @@ Created a comprehensive job that:
 - ✅ Updates task status to `running`
 - ✅ Generates a unique branch name in format `cursor-agent/task-{id}-{random}`
 - ✅ Generates a webhook URL for Cursor callbacks
-- ✅ Launches the Cursor agent via `Services::CursorAgentService`
+- ✅ Launches the Cursor agent via `CursorAgentService`
 - ✅ Saves the agent ID to `task.cursor_agent_id`
 - ✅ Saves the branch name to `task.branch_name`
 - ✅ Logs all steps using `Tasks::UpdateStatus` interaction
@@ -75,7 +75,7 @@ Example: `https://your-app.com/webhooks/cursor/123`
 ### Service Integration
 
 The job integrates with:
-1. **Services::CursorAgentService** - To launch the agent
+1. **CursorAgentService** - To launch the agent
 2. **Tasks::UpdateStatus** - To update task status and log messages
 3. **Task model** - To persist agent_id and branch_name
 
@@ -165,7 +165,7 @@ According to the implementation plan, the next tasks are:
 ## Dependencies
 
 The job depends on:
-- `Services::CursorAgentService` ✅ (already implemented)
+- `CursorAgentService` ✅ (already implemented)
 - `Tasks::UpdateStatus` interaction ✅ (already implemented)
 - `Task` model with required fields ✅ (already exists)
 - `Epic` model with cursor_agent_credential ✅ (already exists)

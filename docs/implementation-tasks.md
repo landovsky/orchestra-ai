@@ -15,7 +15,7 @@
 - **Test from console:**
   ```ruby
   cred = Credential.create!(user: user, service_name: 'github', api_key: ENV['GITHUB_TOKEN'])
-  gh = Services::GithubService.new(cred)
+  gh = GithubService.new(cred)
 
   # Test methods
   gh.infer_base_branch('landovsky/orchestra-ai')
@@ -29,7 +29,7 @@
 - **Test from console:**
   ```ruby
   cred = Credential.create!(service_name: 'cursor_agent', api_key: ENV['CURSOR_KEY'])
-  cursor = Services::CursorAgentService.new(cred)
+  cursor = CursorAgentService.new(cred)
 
   # Create minimal test task
   task = Task.create!(description: "Add comment to README", epic: epic, status: 'pending')
@@ -48,7 +48,7 @@
 - **Test from console:**
   ```ruby
   cred = Credential.create!(service_name: 'openai', api_key: ENV['OPENAI_KEY'])
-  llm = Services::LlmService.new(cred)
+  llm = LlmService.new(cred)
 
   spec = llm.generate_spec(
     "Add user authentication with email/password",

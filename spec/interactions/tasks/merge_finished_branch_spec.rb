@@ -6,11 +6,11 @@ RSpec.describe Tasks::MergeFinishedBranch, type: :interaction do
   let(:repository) { create(:repository, user: user, github_credential: github_credential) }
   let(:epic) { create(:epic, user: user, repository: repository) }
   let(:task) { create(:task, epic: epic, status: :pr_open, branch_name: 'feature/test-branch', pr_url: 'https://github.com/user/repo/pull/123') }
-  let(:github_service) { instance_double(Services::GithubService) }
+  let(:github_service) { instance_double(GithubService) }
   let(:merge_sha) { 'abc123def456' }
 
   before do
-    allow(Services::GithubService).to receive(:new).with(github_credential).and_return(github_service)
+    allow(GithubService).to receive(:new).with(github_credential).and_return(github_service)
   end
 
   describe '#execute' do
@@ -210,7 +210,7 @@ RSpec.describe Tasks::MergeFinishedBranch, type: :interaction do
 
     context 'integration with GithubService' do
       it 'initializes GithubService with repository credentials' do
-        expect(Services::GithubService).to receive(:new).with(github_credential).and_return(github_service)
+        expect(GithubService).to receive(:new).with(github_credential).and_return(github_service)
         allow(github_service).to receive(:merge_pull_request).and_return(merge_sha)
         allow(github_service).to receive(:delete_branch).and_return(true)
 

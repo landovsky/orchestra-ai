@@ -77,7 +77,7 @@ puts
 # Step 4: Initialize GitHub service
 puts "Initializing GitHub service..."
 begin
-  gh = Services::GithubService.new(credential)
+  gh = GithubService.new(credential)
   puts "✓ GitHub service initialized successfully"
   puts "  - Auto-pagination enabled: #{gh.client.auto_paginate}"
 rescue => e
@@ -102,22 +102,22 @@ test_repos = [
 test_repos.each do |repo_name|
   puts "Testing repository: #{repo_name}"
   puts "-" * 80
-  
+
   begin
     # Test the infer_base_branch method
     base_branch = gh.infer_base_branch(repo_name)
-    
+
     puts "✓ SUCCESS"
     puts "  Repository: #{repo_name}"
     puts "  Default branch: #{base_branch}"
     puts
-    
+
   rescue StandardError => e
     puts "❌ FAILED"
     puts "  Repository: #{repo_name}"
     puts "  Error: #{e.message}"
     puts
-    
+
     # If first repo fails, it might be an auth issue
     if repo_name == test_repos.first
       puts "⚠️  Note: Make sure your GitHub token has 'repo' or 'public_repo' scope"
@@ -172,7 +172,7 @@ puts "  - Task 3.2: Test merge_pull_request with real PR"
 puts "  - Task 3.3: Test delete_branch after merge"
 puts
 puts "To test other methods from console:"
-puts "  gh = Services::GithubService.new(credential)"
+puts "  gh = GithubService.new(credential)"
 puts "  gh.infer_base_branch('owner/repo')"
 puts "  # gh.merge_pull_request(task)  # Requires task with PR"
 puts "  # gh.delete_branch(task)        # Requires task with branch"

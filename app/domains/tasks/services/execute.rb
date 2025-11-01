@@ -40,7 +40,7 @@ module Tasks
         )
 
         # Launch the Cursor agent
-        cursor_service = ::Services::CursorAgentService.new(credential)
+        cursor_service = CursorAgentService.new(credential)
         result = cursor_service.launch_agent(
           task: task,
           webhook_url: webhook_url,

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe Services::GithubService do
+RSpec.describe GithubService do
   describe '#initialize' do
     let(:user) { create(:user) }
     let(:credential) { create(:credential, user: user, service_name: 'github') }
@@ -19,21 +19,21 @@ RSpec.describe Services::GithubService do
     context 'with a valid credential' do
       it 'successfully initializes the service' do
         service = described_class.new(credential)
-        
-        expect(service).to be_a(Services::GithubService)
+
+        expect(service).to be_a(GithubService)
         expect(service.credential).to eq(credential)
         expect(service.client).to eq(mock_client)
       end
 
       it 'configures the Octokit client with the correct access token' do
         service = described_class.new(credential)
-        
+
         expect(service.client.access_token).to eq(credential.api_key)
       end
 
       it 'enables auto_paginate on the Octokit client' do
         service = described_class.new(credential)
-        
+
         expect(service.client.auto_paginate).to be true
       end
     end
@@ -47,7 +47,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when credential has no api_key' do
         credential_without_key = build(:credential, user: user, api_key: nil)
-        
+
         expect {
           described_class.new(credential_without_key)
         }.to raise_error(ArgumentError, 'Credential must have an api_key')
@@ -55,7 +55,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when credential has blank api_key' do
         credential_with_blank_key = build(:credential, user: user, api_key: '')
-        
+
         expect {
           described_class.new(credential_with_blank_key)
         }.to raise_error(ArgumentError, 'Credential must have an api_key')
@@ -100,13 +100,13 @@ RSpec.describe Services::GithubService do
 
       it 'successfully merges the pull request and returns the merge SHA' do
         result = service.merge_pull_request(task)
-        
+
         expect(result).to eq('abc123def456')
       end
 
       it 'calls the Octokit client with correct parameters' do
         service.merge_pull_request(task)
-        
+
         expect(mock_client).to have_received(:pull_requests).with('owner/repo', state: 'open')
         expect(mock_client).to have_received(:merge_pull_request)
           .with('owner/repo', 123, 'Merge pull request #123 from feature-branch')
@@ -232,7 +232,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has no branch_name' do
         task.branch_name = nil
-        
+
         expect {
           service.merge_pull_request(task)
         }.to raise_error(ArgumentError, 'Task must have a branch_name')
@@ -240,7 +240,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has blank branch_name' do
         task.branch_name = ''
-        
+
         expect {
           service.merge_pull_request(task)
         }.to raise_error(ArgumentError, 'Task must have a branch_name')
@@ -248,7 +248,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has no epic' do
         task_without_epic = build(:task, epic: nil, branch_name: 'feature-branch', position: 0)
-        
+
         expect {
           service.merge_pull_request(task_without_epic)
         }.to raise_error(ArgumentError, 'Task must belong to an epic')
@@ -257,7 +257,7 @@ RSpec.describe Services::GithubService do
       it 'raises ArgumentError when epic has no repository' do
         epic_without_repo = build(:epic, user: user, repository: nil)
         task_with_invalid_epic = build(:task, epic: epic_without_repo, branch_name: 'feature-branch', position: 0)
-        
+
         expect {
           service.merge_pull_request(task_with_invalid_epic)
         }.to raise_error(ArgumentError, 'Epic must have a repository')
@@ -265,7 +265,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when repository has blank name' do
         repository.name = ''
-        
+
         expect {
           service.merge_pull_request(task)
         }.to raise_error(ArgumentError, 'Repository must have a name')
@@ -311,20 +311,20 @@ RSpec.describe Services::GithubService do
 
       it 'successfully deletes the branch and returns true' do
         result = service.delete_branch(task)
-        
+
         expect(result).to be true
       end
 
       it 'calls the Octokit client with correct parameters' do
         service.delete_branch(task)
-        
+
         expect(mock_client).to have_received(:delete_ref)
           .with('owner/repo', 'heads/feature-branch')
       end
 
       it 'uses the correct ref format (heads/branch_name)' do
         service.delete_branch(task)
-        
+
         expect(mock_client).to have_received(:delete_ref)
           .with('owner/repo', 'heads/feature-branch')
       end
@@ -367,7 +367,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has no branch_name' do
         task.branch_name = nil
-        
+
         expect {
           service.delete_branch(task)
         }.to raise_error(ArgumentError, 'Task must have a branch_name')
@@ -375,7 +375,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has blank branch_name' do
         task.branch_name = ''
-        
+
         expect {
           service.delete_branch(task)
         }.to raise_error(ArgumentError, 'Task must have a branch_name')
@@ -383,7 +383,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when task has no epic' do
         task_without_epic = build(:task, epic: nil, branch_name: 'feature-branch', position: 0)
-        
+
         expect {
           service.delete_branch(task_without_epic)
         }.to raise_error(ArgumentError, 'Task must belong to an epic')
@@ -392,7 +392,7 @@ RSpec.describe Services::GithubService do
       it 'raises ArgumentError when epic has no repository' do
         epic_without_repo = build(:epic, user: user, repository: nil)
         task_with_invalid_epic = build(:task, epic: epic_without_repo, branch_name: 'feature-branch', position: 0)
-        
+
         expect {
           service.delete_branch(task_with_invalid_epic)
         }.to raise_error(ArgumentError, 'Epic must have a repository')
@@ -400,7 +400,7 @@ RSpec.describe Services::GithubService do
 
       it 'raises ArgumentError when repository has blank name' do
         repository.name = ''
-        
+
         expect {
           service.delete_branch(task)
         }.to raise_error(ArgumentError, 'Repository must have a name')
@@ -417,7 +417,7 @@ RSpec.describe Services::GithubService do
 
       it 'correctly handles branch names with slashes' do
         result = service.delete_branch(task)
-        
+
         expect(result).to be true
         expect(mock_client).to have_received(:delete_ref)
           .with('owner/repo', 'heads/feature/add-new-thing')
@@ -451,13 +451,13 @@ RSpec.describe Services::GithubService do
 
       it 'successfully returns the default branch name' do
         result = service.infer_base_branch(repo_name)
-        
+
         expect(result).to eq('main')
       end
 
       it 'calls the Octokit client with correct parameters' do
         service.infer_base_branch(repo_name)
-        
+
         expect(mock_client).to have_received(:repository).with(repo_name)
       end
     end
@@ -475,7 +475,7 @@ RSpec.describe Services::GithubService do
 
       it 'correctly returns master' do
         result = service.infer_base_branch(repo_name)
-        
+
         expect(result).to eq('master')
       end
     end
@@ -493,7 +493,7 @@ RSpec.describe Services::GithubService do
 
       it 'correctly returns the custom branch name' do
         result = service.infer_base_branch(repo_name)
-        
+
         expect(result).to eq('develop')
       end
     end
@@ -571,7 +571,7 @@ RSpec.describe Services::GithubService do
           .and_return(mock_repo)
 
         result = service.infer_base_branch('organization/repo-name')
-        
+
         expect(result).to eq('main')
       end
 
@@ -581,7 +581,7 @@ RSpec.describe Services::GithubService do
           .and_return(mock_repo)
 
         result = service.infer_base_branch('user/my-awesome_repo')
-        
+
         expect(result).to eq('main')
       end
     end

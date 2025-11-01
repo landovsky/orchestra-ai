@@ -40,7 +40,7 @@ bin/rails console
 ```ruby
 # Create test user
 user = User.first || User.create!(
-  email: 'test@example.com', 
+  email: 'test@example.com',
   password: 'password123',
   password_confirmation: 'password123'
 )
@@ -246,7 +246,7 @@ webhook_url = "#{ngrok_url}/webhooks/cursor/#{task.id}"
 cursor_cred = Credential.find_by(service_name: 'cursor_agent')
 
 # Launch agent
-cursor_service = Services::CursorAgentService.new(cursor_cred)
+cursor_service = CursorAgentService.new(cursor_cred)
 result = cursor_service.launch_agent(
   task: task,
   webhook_url: webhook_url,
@@ -314,13 +314,13 @@ When a Cursor agent runs, you should receive webhooks in this order:
 
 ## Success Criteria
 
-✅ Controller receives webhook POST requests  
-✅ Webhook logs show full payload details  
-✅ Can receive RUNNING status  
-✅ Can receive FINISHED status  
-✅ Can receive ERROR status  
-✅ Returns appropriate HTTP status codes  
-✅ Works with both local and ngrok URLs  
+✅ Controller receives webhook POST requests
+✅ Webhook logs show full payload details
+✅ Can receive RUNNING status
+✅ Can receive FINISHED status
+✅ Can receive ERROR status
+✅ Returns appropriate HTTP status codes
+✅ Works with both local and ngrok URLs
 
 ## Next Steps
 

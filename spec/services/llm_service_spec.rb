@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe Services::LlmService do
+RSpec.describe LlmService do
   describe '#initialize' do
     let(:user) { create(:user) }
 
@@ -11,8 +11,8 @@ RSpec.describe Services::LlmService do
 
       it 'successfully initializes the service' do
         service = described_class.new(credential)
-        
-        expect(service).to be_a(Services::LlmService)
+
+        expect(service).to be_a(LlmService)
         expect(service.credential).to eq(credential)
         expect(service.api_key).to eq(credential.api_key)
         expect(service.service_name).to eq('openai')
@@ -24,7 +24,7 @@ RSpec.describe Services::LlmService do
 
       it 'successfully initializes the service' do
         service = described_class.new(credential)
-        
+
         expect(service.service_name).to eq('claude')
       end
     end
@@ -34,7 +34,7 @@ RSpec.describe Services::LlmService do
 
       it 'successfully initializes the service' do
         service = described_class.new(credential)
-        
+
         expect(service.service_name).to eq('anthropic')
       end
     end
@@ -44,7 +44,7 @@ RSpec.describe Services::LlmService do
 
       it 'successfully initializes the service' do
         service = described_class.new(credential)
-        
+
         expect(service.service_name).to eq('gemini')
       end
     end
@@ -58,7 +58,7 @@ RSpec.describe Services::LlmService do
 
       it 'raises ArgumentError when credential has no api_key' do
         credential_without_key = build(:credential, user: user, api_key: nil)
-        
+
         expect {
           described_class.new(credential_without_key)
         }.to raise_error(ArgumentError, 'Credential must have an api_key')
@@ -66,7 +66,7 @@ RSpec.describe Services::LlmService do
 
       it 'raises ArgumentError when credential has blank api_key' do
         credential_with_blank_key = build(:credential, user: user, api_key: '')
-        
+
         expect {
           described_class.new(credential_with_blank_key)
         }.to raise_error(ArgumentError, 'Credential must have an api_key')
@@ -74,7 +74,7 @@ RSpec.describe Services::LlmService do
 
       it 'raises ArgumentError when credential has no service_name' do
         credential = build(:credential, user: user, service_name: nil)
-        
+
         expect {
           described_class.new(credential)
         }.to raise_error(ArgumentError, 'Credential must have a service_name')
@@ -82,7 +82,7 @@ RSpec.describe Services::LlmService do
 
       it 'raises ArgumentError when credential has blank service_name' do
         credential = build(:credential, user: user, service_name: '')
-        
+
         expect {
           described_class.new(credential)
         }.to raise_error(ArgumentError, 'Credential must have a service_name')
@@ -90,7 +90,7 @@ RSpec.describe Services::LlmService do
 
       it 'raises ArgumentError for unsupported service' do
         credential = build(:credential, user: user, service_name: 'unsupported_llm')
-        
+
         expect {
           described_class.new(credential)
         }.to raise_error(ArgumentError, /Unsupported LLM service: unsupported_llm/)
@@ -157,7 +157,7 @@ RSpec.describe Services::LlmService do
 
       it 'returns a hash with tasks array' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result).to have_key('tasks')
         expect(result['tasks']).to be_an(Array)
@@ -166,21 +166,21 @@ RSpec.describe Services::LlmService do
 
       it 'includes prompt context in generated tasks' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         tasks = result['tasks']
         expect(tasks.first).to include(prompt)
       end
 
       it 'includes base_branch context in generated tasks' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         tasks = result['tasks']
         expect(tasks.last).to include(base_branch)
       end
 
       it 'generates multiple tasks' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result['tasks'].length).to be >= 3
       end
     end
@@ -198,7 +198,7 @@ RSpec.describe Services::LlmService do
 
       it 'returns a hash with tasks array' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result).to have_key('tasks')
         expect(result['tasks']).to be_an(Array)
@@ -206,7 +206,7 @@ RSpec.describe Services::LlmService do
 
       it 'generates tasks with Claude service' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result['tasks']).not_to be_empty
         expect(result['tasks'].first).to be_a(String)
       end
@@ -225,7 +225,7 @@ RSpec.describe Services::LlmService do
 
       it 'returns a hash with tasks array' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result).to have_key('tasks')
       end
@@ -237,7 +237,7 @@ RSpec.describe Services::LlmService do
 
       it 'returns a stubbed response' do
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result).to have_key('tasks')
         expect(result['tasks']).to be_an(Array)
@@ -257,19 +257,19 @@ RSpec.describe Services::LlmService do
 
       it 'handles main branch' do
         result = service.generate_spec(prompt, 'main')
-        
+
         expect(result['tasks']).not_to be_empty
       end
 
       it 'handles master branch' do
         result = service.generate_spec(prompt, 'master')
-        
+
         expect(result['tasks']).not_to be_empty
       end
 
       it 'handles feature branches' do
         result = service.generate_spec(prompt, 'feature/epic-123')
-        
+
         expect(result['tasks']).not_to be_empty
       end
     end
@@ -292,23 +292,23 @@ RSpec.describe Services::LlmService do
         PROMPT
 
         result = service.generate_spec(multi_line_prompt, base_branch)
-        
+
         expect(result['tasks']).not_to be_empty
       end
 
       it 'handles prompts with special characters' do
         special_prompt = 'Add user auth with OAuth2 & JWT tokens (secure) - v2.0'
-        
+
         result = service.generate_spec(special_prompt, base_branch)
-        
+
         expect(result['tasks']).not_to be_empty
       end
 
       it 'handles long prompts' do
         long_prompt = 'A' * 1000
-        
+
         result = service.generate_spec(long_prompt, base_branch)
-        
+
         expect(result['tasks']).not_to be_empty
       end
     end
@@ -319,9 +319,9 @@ RSpec.describe Services::LlmService do
 
       it 'falls back to stub on OpenAI API error' do
         allow(service).to receive(:post_to_openai).and_raise(StandardError.new('API Error'))
-        
+
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result['tasks']).not_to be_empty
       end
@@ -330,9 +330,9 @@ RSpec.describe Services::LlmService do
         credential = create(:credential, user: user, service_name: 'claude')
         service = described_class.new(credential)
         allow(service).to receive(:post_to_anthropic).and_raise(StandardError.new('API Error'))
-        
+
         result = service.generate_spec(prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result['tasks']).not_to be_empty
       end
@@ -349,7 +349,7 @@ RSpec.describe Services::LlmService do
     describe '#generate_spec_stub' do
       it 'generates a valid stub response' do
         result = service.send(:generate_spec_stub, prompt, base_branch)
-        
+
         expect(result).to be_a(Hash)
         expect(result['tasks']).to be_an(Array)
         expect(result['tasks'].length).to eq(4)
@@ -361,20 +361,20 @@ RSpec.describe Services::LlmService do
     describe '#build_system_prompt' do
       it 'includes the base branch in the prompt' do
         system_prompt = service.send(:build_system_prompt, base_branch)
-        
+
         expect(system_prompt).to include(base_branch)
       end
 
       it 'includes instructions for JSON format' do
         system_prompt = service.send(:build_system_prompt, base_branch)
-        
+
         expect(system_prompt).to include('JSON')
         expect(system_prompt).to include('"tasks"')
       end
 
       it 'includes guidelines for task breakdown' do
         system_prompt = service.send(:build_system_prompt, base_branch)
-        
+
         expect(system_prompt).to include('actionable')
         expect(system_prompt).to include('sequential')
       end
@@ -386,9 +386,9 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: '{"choices":[{"message":{"content":"{\"tasks\":[\"Task 1\",\"Task 2\"]}"}}]}'
         )
-        
+
         result = service.send(:parse_openai_response, mock_response)
-        
+
         expect(result).to eq({ 'tasks' => ['Task 1', 'Task 2'] })
       end
 
@@ -397,7 +397,7 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: '{"choices":[]}'
         )
-        
+
         expect {
           service.send(:parse_openai_response, mock_response)
         }.to raise_error(StandardError, /No content in OpenAI response/)
@@ -408,7 +408,7 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: 'Invalid JSON'
         )
-        
+
         expect {
           service.send(:parse_openai_response, mock_response)
         }.to raise_error(StandardError, /Failed to parse/)
@@ -421,9 +421,9 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: '{"content":[{"text":"{\"tasks\":[\"Task 1\",\"Task 2\"]}"}]}'
         )
-        
+
         result = service.send(:parse_anthropic_response, mock_response)
-        
+
         expect(result).to eq({ 'tasks' => ['Task 1', 'Task 2'] })
       end
 
@@ -432,7 +432,7 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: '{"content":[]}'
         )
-        
+
         expect {
           service.send(:parse_anthropic_response, mock_response)
         }.to raise_error(StandardError, /No content in Anthropic response/)
@@ -443,7 +443,7 @@ RSpec.describe Services::LlmService do
           Net::HTTPSuccess,
           body: 'Invalid JSON'
         )
-        
+
         expect {
           service.send(:parse_anthropic_response, mock_response)
         }.to raise_error(StandardError, /Failed to parse/)
@@ -456,9 +456,9 @@ RSpec.describe Services::LlmService do
           Net::HTTPBadRequest,
           body: '{"error":"Invalid request"}'
         )
-        
+
         result = service.send(:extract_error_message, mock_response)
-        
+
         expect(result).to eq('Invalid request')
       end
 
@@ -467,9 +467,9 @@ RSpec.describe Services::LlmService do
           Net::HTTPBadRequest,
           body: '{"message":"Bad input"}'
         )
-        
+
         result = service.send(:extract_error_message, mock_response)
-        
+
         expect(result).to eq('Bad input')
       end
 
@@ -478,9 +478,9 @@ RSpec.describe Services::LlmService do
           Net::HTTPBadRequest,
           body: 'Plain text error'
         )
-        
+
         result = service.send(:extract_error_message, mock_response)
-        
+
         expect(result).to eq('Plain text error')
       end
     end
@@ -488,15 +488,15 @@ RSpec.describe Services::LlmService do
 
   describe 'constants' do
     it 'defines the correct OpenAI API endpoint' do
-      expect(Services::LlmService::OPENAI_API_ENDPOINT).to eq('https://api.openai.com/v1/chat/completions')
+      expect(LlmService::OPENAI_API_ENDPOINT).to eq('https://api.openai.com/v1/chat/completions')
     end
 
     it 'defines the correct Anthropic API endpoint' do
-      expect(Services::LlmService::ANTHROPIC_API_ENDPOINT).to eq('https://api.anthropic.com/v1/messages')
+      expect(LlmService::ANTHROPIC_API_ENDPOINT).to eq('https://api.anthropic.com/v1/messages')
     end
 
     it 'defines supported services' do
-      expect(Services::LlmService::SUPPORTED_SERVICES).to include('openai', 'claude', 'anthropic', 'gemini')
+      expect(LlmService::SUPPORTED_SERVICES).to include('openai', 'claude', 'anthropic', 'gemini')
     end
   end
 end

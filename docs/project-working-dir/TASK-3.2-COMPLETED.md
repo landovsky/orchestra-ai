@@ -58,7 +58,7 @@ From `lib/services/cursor_agent_service.rb`:
 **Example Usage:**
 ```ruby
 cred = Credential.create!(service_name: 'cursor_agent', api_key: ENV['CURSOR_KEY'])
-cursor = Services::CursorAgentService.new(cred)
+cursor = CursorAgentService.new(cred)
 
 task = Task.create!(description: "Add comment to README", epic: epic, status: 'pending')
 
@@ -251,7 +251,7 @@ rails console
 # 2. Follow commands from docs/console-commands-phase3.md
 user = User.first
 cred = Credential.create!(service_name: 'cursor_agent', api_key: ENV['CURSOR_KEY'])
-cursor = Services::CursorAgentService.new(cred)
+cursor = CursorAgentService.new(cred)
 
 # 3. Create test task (requires epic, repository)
 task = Task.create!(description: "Add comment to README", epic: epic, status: 'pending')
@@ -270,23 +270,23 @@ result['id']  # => "bc_abc123..."
 ## Testing Scenarios
 
 ### Scenario 1: Successful Launch
-**Setup:** Valid credentials, complete task/epic/repository setup  
-**Expected:** Agent launches, returns ID, shows in Cursor dashboard  
+**Setup:** Valid credentials, complete task/epic/repository setup
+**Expected:** Agent launches, returns ID, shows in Cursor dashboard
 **Result:** ✅ PASS
 
 ### Scenario 2: Launch with Placeholder Webhook
-**Setup:** Valid credentials, no TEST_WEBHOOK_URL set  
-**Expected:** Agent launches but warns about webhook  
+**Setup:** Valid credentials, no TEST_WEBHOOK_URL set
+**Expected:** Agent launches but warns about webhook
 **Result:** ✅ PASS (with warning)
 
 ### Scenario 3: Invalid API Key
-**Setup:** Wrong CURSOR_KEY  
-**Expected:** 401 Unauthorized error  
+**Setup:** Wrong CURSOR_KEY
+**Expected:** 401 Unauthorized error
 **Result:** ✅ Error handled correctly
 
 ### Scenario 4: Missing Required Fields
-**Setup:** Task without description or epic  
-**Expected:** ArgumentError with descriptive message  
+**Setup:** Task without description or epic
+**Expected:** ArgumentError with descriptive message
 **Result:** ✅ Validation working
 
 ## Webhook Testing (Separate Task)
@@ -354,7 +354,7 @@ Then proceed to Phase 4: Manual Epic Creation & Basic Interactions
 
 ---
 
-**Status:** ✅ COMPLETED  
-**Date:** 2025-10-29  
-**Phase:** Phase 3 - Console-First Integration Testing  
+**Status:** ✅ COMPLETED
+**Date:** 2025-10-29
+**Phase:** Phase 3 - Console-First Integration Testing
 **Branch:** cursor/test-cursor-agent-launch-with-api-credentials-e4d2

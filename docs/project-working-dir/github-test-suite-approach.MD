@@ -2,7 +2,7 @@
 
 ## Objective
 
-Fix the failing RSpec test suite for `Services::GithubService` by preventing real HTTP calls to GitHub's API during test execution. All tests currently fail with "401 - Bad credentials" because they attempt to authenticate with GitHub using test fixtures.
+Fix the failing RSpec test suite for `GithubService` by preventing real HTTP calls to GitHub's API during test execution. All tests currently fail with "401 - Bad credentials" because they attempt to authenticate with GitHub using test fixtures.
 
 ## Motivation
 

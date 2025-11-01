@@ -2,8 +2,8 @@
 
 ## ✅ Task Complete
 
-**Date:** 2025-10-29  
-**Branch:** cursor/test-cursor-agent-launch-with-api-credentials-e4d2  
+**Date:** 2025-10-29
+**Branch:** cursor/test-cursor-agent-launch-with-api-credentials-e4d2
 **Reference:** Phase 3, Task 3.2 from spec-orchestrator.md
 
 ---
@@ -94,7 +94,7 @@ rails runner script/test_cursor_service.rb
 # From Rails console
 user = User.first
 cursor_cred = user.credentials.find_by(service_name: 'cursor_agent')
-cursor = Services::CursorAgentService.new(cursor_cred)
+cursor = CursorAgentService.new(cursor_cred)
 
 result = cursor.launch_agent(
   task: task,
@@ -111,8 +111,8 @@ result['id']  # => "bc_abc123..."
 
 ### API Integration
 
-**Endpoint:** `https://api.cursor.com/v0/agents`  
-**Method:** POST  
+**Endpoint:** `https://api.cursor.com/v0/agents`
+**Method:** POST
 **Authentication:** Bearer token (CURSOR_KEY)
 
 **Request Payload:**
@@ -337,9 +337,9 @@ Before considering task complete:
 
 ---
 
-**Status:** ✅ COMPLETED  
-**Quality:** Production-ready  
-**Test Coverage:** Comprehensive  
+**Status:** ✅ COMPLETED
+**Quality:** Production-ready
+**Test Coverage:** Comprehensive
 **Documentation:** Complete
 
 ---

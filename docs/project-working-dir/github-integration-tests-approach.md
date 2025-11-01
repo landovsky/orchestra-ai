@@ -15,7 +15,7 @@
 
 ## Objective
 
-Create VCR integration test infrastructure for `Services::GithubService` to verify GitHub API integration. Include a simple smoke test to validate VCR configuration works.
+Create VCR integration test infrastructure for `GithubService` to verify GitHub API integration. Include a simple smoke test to validate VCR configuration works.
 
 ## Motivation
 

@@ -137,7 +137,7 @@ To test again from Rails console:
   load 'script/test_cursor_service.rb'
 
 To test launch_agent manually from console:
-  cursor = Services::CursorAgentService.new(cursor_credential)
+  cursor = CursorAgentService.new(cursor_credential)
   cursor.launch_agent(
     task: task,
     webhook_url: 'https://your-url.ngrok.io/webhooks/cursor/#{task.id}',
@@ -240,8 +240,8 @@ irb(main):006:0> task = Task.create!(
 => #<Task id: 1, description: "Add comment to README", ...>
 
 # Step 7: Initialize Cursor service
-irb(main):007:0> cursor = Services::CursorAgentService.new(cursor_cred)
-=> #<Services::CursorAgentService:0x00007f... @api_key="sk_xxx...">
+irb(main):007:0> cursor = CursorAgentService.new(cursor_cred)
+=> #<CursorAgentService:0x00007f... @api_key="sk_xxx...">
 
 # Step 8: Launch agent
 irb(main):008:0> result = cursor.launch_agent(
@@ -276,8 +276,8 @@ irb(main):001:0> user = User.first
 irb(main):002:0> cursor_cred = user.credentials.find_by(service_name: 'cursor_agent')
 => #<Credential id: 2, service_name: "cursor_agent", ...>
 
-irb(main):003:0> cursor = Services::CursorAgentService.new(cursor_cred)
-=> #<Services::CursorAgentService:0x00007f...>
+irb(main):003:0> cursor = CursorAgentService.new(cursor_cred)
+=> #<CursorAgentService:0x00007f...>
 
 irb(main):004:0> epic = user.epics.last
 => #<Epic id: 1, ...>
@@ -458,7 +458,7 @@ After successful validation:
 
 ---
 
-**Reference:** Phase 3, Task 3.2 - Cursor Service Console Validation  
+**Reference:** Phase 3, Task 3.2 - Cursor Service Console Validation
 **Related Files:**
 - `script/test_cursor_service.rb`
 - `lib/services/cursor_agent_service.rb`
