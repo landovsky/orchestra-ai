@@ -57,7 +57,7 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
     1. Creates an Epic with status generating\_spec.
     2. Enqueues Epics::GenerateSpecJob.perform\_async(epic.id, base\_branch).
   * Returns: The new Epic.
-* **Epics::CreateFromManualSpec**
+* **Epics::Services::CreateFromManualSpec**
   * Inputs: user, repository, tasks\_json (stringified array), base\_branch, cursor\_agent\_credential\_id
   * Logic:
     1. Creates Epic with status pending.
@@ -72,7 +72,7 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
     3. Finds the first pending Task.
     4. Enqueues Tasks::ExecuteJob.perform\_async(task.id).
     5. Broadcasts update via Turbo Streams.
-* **Tasks::UpdateStatus**
+* **Tasks::Services::UpdateStatus**
   * Inputs: task, new\_status, log\_message (optional), pr\_url (optional)
   * Logic:
     1. Updates task.status to new\_status.
@@ -101,7 +101,7 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
   * Input: task\_id
   * Logic:
     1. Get task and its epic and credentials.
-    2. Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'running', log: "Launching Cursor agent...").
+    2. Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'running', log: "Launching Cursor agent...").
     3. Generate branch\_name \= "cursor-agent/task-\#{task.id}-\#{SecureRandom.hex(4)}".
     4. Generate webhook\_url \= "https://your-app.com/webhooks/cursor/\#{task.id}" (using Rails.application.routes.url\_helpers).
     5. Call CursorAgentService.new(task.epic.cursor\_agent\_credential).launch\_agent(task: task, webhook\_url: webhook\_url, branch\_name: branch\_name).
@@ -112,10 +112,10 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
   * Input: task\_id
   * Logic:
     1. Get task and github\_credential.
-    2. Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'merging', log: "Agent finished. Attempting to merge PR...").
+    2. Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'merging', log: "Agent finished. Attempting to merge PR...").
     3. Call GithubService.new(cred).merge\_pull\_request(task).
     4. If successful:
-    * Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'completed', log: "Merge successful.").
+    * Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'completed', log: "Merge successful.").
     * Call GithubService.new(cred).delete\_branch(task).
     * Call Notifications::Send.run\!(user: task.epic.user, message: "Task '\#{task.name}' complete\!").
     * Find next\_task \= task.epic.tasks.find\_by(status: 'pending').
@@ -125,7 +125,7 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
       * Update task.epic.status to completed.
       * Call Notifications::Send.run\!(user: task.epic.user, message: "Epic '\#{task.epic.title}' is complete\!").
     5. If merge failed (e.g., conflict):
-    * Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'failed', log: "Merge conflict detected\! Manual intervention required.").
+    * Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'failed', log: "Merge conflict detected\! Manual intervention required.").
     * Update task.epic.status to paused.
     * Call Notifications::Send.run\!(user: task.epic.user, message: "EPIC PAUSED: Merge conflict on '\#{task.name}'").
 
@@ -172,14 +172,14 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
     4. case payload.status:
     * when 'FINISHED':
       * pr\_url \= payload.target.prUrl
-      * Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'pr\_open', log: "Agent finished, PR created.", pr\_url: pr\_url).
+      * Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'pr\_open', log: "Agent finished, PR created.", pr\_url: pr\_url).
       * Enqueue Tasks::MergeJob.perform\_async(task.id).
     * when 'ERROR':
-      * Call Tasks::UpdateStatus.run\!(task: task, new\_status: 'failed', log: "Agent failed: \#{payload.error || 'Unknown error'}").
+      * Call Tasks::Services::UpdateStatus.run\!(task: task, new\_status: 'failed', log: "Agent failed: \#{payload.error || 'Unknown error'}").
       * Update task.epic.status to paused.
       * Call Notifications::Send.run\!(user: task.epic.user, message: "EPIC PAUSED: Task '\#{task.name}' failed.").
     * when 'RUNNING':
-      * Call Tasks::UpdateStatus.run\!(task: task, log: "Agent is running...").
+      * Call Tasks::Services::UpdateStatus.run\!(task: task, log: "Agent is running...").
     5. render json: { status: 'received' }, status: :ok.
 
 ## **6\. UI (Views, ViewComponents, Stimulus)**
@@ -188,4 +188,4 @@ This is where all business logic lives. Controllers and Jobs *only* call these i
   * Renders the Epic details and a list of its Tasks.
   * Includes \<%= turbo\_stream\_from "epic\_\#{epic.id}" %\>.
   * Each task has a DOM ID: id="task\_\<%= task.id %\>".
-  * The Tasks::UpdateStatus interaction will broadcast updates that target these DOM IDs, replacing the task's partial to show the new status (e.g., showing a link to the pr\_url).
+  * The Tasks::Services::UpdateStatus interaction will broadcast updates that target these DOM IDs, replacing the task's partial to show the new status (e.g., showing a link to the pr\_url).

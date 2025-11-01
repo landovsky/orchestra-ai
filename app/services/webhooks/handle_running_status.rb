@@ -14,7 +14,7 @@ module Webhooks
 
       # Only update if not already running or beyond
       if task.pending?
-        outcome = Tasks::UpdateStatus.run(
+        outcome = Tasks::Services::UpdateStatus.run(
           task: task,
           new_status: 'running',
           log_message: 'Cursor agent is now running'

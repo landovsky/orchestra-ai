@@ -259,7 +259,7 @@ Task 5.3 is complete. Ready for Phase 7:
 
 - The webhook controller now handles all three main statuses: RUNNING, FINISHED, ERROR
 - PR URL extraction is flexible and handles multiple payload formats
-- Task status transitions use the existing `Tasks::UpdateStatus` interaction
+- Task status transitions use the existing `Tasks::Services::UpdateStatus` interaction
 - All changes are backward compatible
 - Comprehensive logging for debugging
 - Error handling is robust with fallbacks

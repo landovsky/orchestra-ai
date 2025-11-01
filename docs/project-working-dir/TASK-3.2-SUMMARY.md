@@ -221,8 +221,8 @@ When tested manually:
 
 ### Phase 4 Preview
 After completing Phase 3:
-- Create Epics::CreateFromManualSpec interaction
-- Implement Tasks::UpdateStatus interaction
+- Create Epics::Services::CreateFromManualSpec interaction
+- Implement Tasks::Services::UpdateStatus interaction
 - Build Epics::Start interaction
 - Test manual epic creation from console
 

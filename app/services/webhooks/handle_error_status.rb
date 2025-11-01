@@ -15,7 +15,7 @@ module Webhooks
       # Extract error message from payload if available
       error_message = extract_error_message
 
-      outcome = Tasks::UpdateStatus.run(
+      outcome = Tasks::Services::UpdateStatus.run(
         task: task,
         new_status: 'failed',
         log_message: "Cursor agent failed: #{error_message || 'Unknown error'}"

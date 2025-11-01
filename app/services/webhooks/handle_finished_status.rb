@@ -20,7 +20,7 @@ module Webhooks
       end
 
       # Update task status using the interaction
-      outcome = Tasks::UpdateStatus.run(
+      outcome = Tasks::Services::UpdateStatus.run(
         task: task,
         new_status: 'pr_open',
         log_message: "Cursor agent finished. PR created: #{pr_url || 'URL not provided'}",
@@ -29,11 +29,11 @@ module Webhooks
 
       if outcome.valid?
         Rails.logger.info("[Webhook] Task #{task.id}: Successfully transitioned to pr_open")
-        
+
         # Enqueue merge job to merge the feature branch
         Tasks::MergeJob.perform_later(task.id)
         Rails.logger.info("[Webhook] Task #{task.id}: Merge job enqueued")
-        
+
         { task: outcome.result, pr_url: pr_url }
       else
         Rails.logger.error("[Webhook] Task #{task.id}: Failed to update status: #{outcome.errors.full_messages.join(', ')}")

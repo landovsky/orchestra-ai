@@ -1,7 +1,7 @@
 # Task 6.2: EpicsController#create (Manual Spec) - COMPLETED
 
 ## Summary
-Implemented the `create` action in `EpicsController` that processes form submissions, calls the `Epics::CreateFromManualSpec` interaction, and redirects to the epic show page.
+Implemented the `create` action in `EpicsController` that processes form submissions, calls the `Epics::Services::CreateFromManualSpec` interaction, and redirects to the epic show page.
 
 ## Changes Made
 
@@ -10,7 +10,7 @@ Implemented the `create` action in `EpicsController` that processes form submiss
   - Parses tasks from textarea input (one per line)
   - Strips empty lines and whitespace
   - Converts tasks to JSON array
-  - Calls `Epics::CreateFromManualSpec.run` with user, repository, tasks_json, and base_branch
+  - Calls `Epics::Services::CreateFromManualSpec.run` with user, repository, tasks_json, and base_branch
   - Handles success: redirects to epic show page with success notice
   - Handles validation errors: re-renders form with error messages
 - Added `show` action to display epic details
@@ -40,11 +40,11 @@ Implemented the `create` action in `EpicsController` that processes form submiss
   - GET /epics/:id - displays epic and tasks
 
 ## Acceptance Criteria
-✅ **Epic created** - Form submission creates epic and tasks via interaction  
-✅ **Redirects to `/epics/:id`** - Success redirects to show page with notice  
-✅ **Tasks parsed correctly** - One per line, empty lines removed  
-✅ **Error handling** - Validation errors re-render form with messages  
-✅ **Show page displays data** - Epic details, tasks, status badges  
+✅ **Epic created** - Form submission creates epic and tasks via interaction
+✅ **Redirects to `/epics/:id`** - Success redirects to show page with notice
+✅ **Tasks parsed correctly** - One per line, empty lines removed
+✅ **Error handling** - Validation errors re-render form with messages
+✅ **Show page displays data** - Epic details, tasks, status badges
 ✅ **Test coverage** - Comprehensive specs for all actions
 
 ## Integration with Phase 6
@@ -60,15 +60,15 @@ This task completes **Task 6.2** of Phase 6 (Simple UI). The implementation:
 # Create test data
 user = User.first || User.create!(email: 'test@example.com', password: 'password123')
 repo = user.repositories.first || Repository.create!(
-  user: user, 
-  name: 'test-repo', 
+  user: user,
+  name: 'test-repo',
   github_url: 'https://github.com/user/test-repo',
   github_credential: Credential.create!(user: user, service_name: 'github', api_key: 'test')
 )
 
 # Test the interaction directly
 tasks = ["Task 1: Add authentication", "Task 2: Create API", "Task 3: Add tests"]
-result = Epics::CreateFromManualSpec.run!(
+result = Epics::Services::CreateFromManualSpec.run!(
   user: user,
   repository: repo,
   tasks_json: tasks.to_json,

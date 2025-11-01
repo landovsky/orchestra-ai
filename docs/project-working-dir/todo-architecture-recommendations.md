@@ -64,7 +64,7 @@ has_many :tasks, -> { order(position: :asc) }
 
 **Example - app/interactions/epics/create_from_manual_spec.rb:**
 ```ruby
-class Epics::CreateFromManualSpec < ActiveInteraction::Base
+class Epics::Services::CreateFromManualSpec < ActiveInteraction::Base
   record :user
   record :repository
   string :tasks_json
@@ -91,8 +91,8 @@ end
 ### ⚠️ Gaps & Concerns
 
 1. **Missing Interactions (Per Implementation Plan):**
-   - ✅ `Epics::CreateFromManualSpec` - Implemented
-   - ✅ `Tasks::UpdateStatus` - Implemented
+   - ✅ `Epics::Services::CreateFromManualSpec` - Implemented
+   - ✅ `Tasks::Services::UpdateStatus` - Implemented
    - ❌ `Epics::Start` - **Not found** (implementation-tasks.md:99-107)
    - ❌ `Epics::CreateFromPrompt` - **Not found** (spec-orchestrator.md:54-59)
    - ❌ `Notifications::Send` - **Not found** (spec-orchestrator.md:82-86)
@@ -144,7 +144,7 @@ end
 **Robust Webhook Handler:**
 - `WebhooksController` handles multiple Cursor agent statuses (app/controllers/webhooks_controller.rb)
 - Flexible payload parsing (handles string/hash status field)
-- Uses `Tasks::UpdateStatus` for state transitions
+- Uses `Tasks::Services::UpdateStatus` for state transitions
 - Extracts PR URLs from webhook payloads
 - Comprehensive logging for debugging
 
@@ -276,7 +276,7 @@ end
 - Solid Cable for production WebSocket backend
 
 **Broadcast Integration:**
-- `Tasks::UpdateStatus` includes broadcasting logic
+- `Tasks::Services::UpdateStatus` includes broadcasting logic
 - Targets specific DOM elements (`task_#{task.id}`)
 - Graceful handling of broadcast failures (doesn't break transaction)
 
@@ -294,7 +294,7 @@ end
    - Minimal controller layer beyond webhooks
 
 2. **Broadcasting Coverage:**
-   - `Tasks::UpdateStatus` broadcasts task changes
+   - `Tasks::Services::UpdateStatus` broadcasts task changes
    - No visible Epic-level broadcasting for status changes
    - No notification broadcasting
 
@@ -459,13 +459,13 @@ class Tasks::MergeJob < ApplicationJob
     github = GithubService.new(task.epic.repository.github_credential)
 
     # Update status
-    Tasks::UpdateStatus.run!(task: task, new_status: 'merging',
+    Tasks::Services::UpdateStatus.run!(task: task, new_status: 'merging',
                               log_message: 'Attempting to merge PR...')
 
     # Merge PR
     if github.merge_pull_request(task)
       github.delete_branch(task)
-      Tasks::UpdateStatus.run!(task: task, new_status: 'completed',
+      Tasks::Services::UpdateStatus.run!(task: task, new_status: 'completed',
                                 log_message: 'PR merged successfully')
 
       # Find next task
@@ -480,14 +480,14 @@ class Tasks::MergeJob < ApplicationJob
       end
     else
       # Merge failed
-      Tasks::UpdateStatus.run!(task: task, new_status: 'failed',
+      Tasks::Services::UpdateStatus.run!(task: task, new_status: 'failed',
                                 log_message: 'Merge conflict detected')
       task.epic.update!(status: 'paused')
       Notifications::Send.run!(user: task.epic.user,
                                 message: "Epic paused: merge conflict on task '#{task.name}'")
     end
   rescue => e
-    Tasks::UpdateStatus.run!(task: task, new_status: 'failed',
+    Tasks::Services::UpdateStatus.run!(task: task, new_status: 'failed',
                               log_message: "Merge failed: #{e.message}")
     raise
   end
@@ -580,7 +580,7 @@ class EpicsController < ApplicationController
   end
 
   def create
-    outcome = Epics::CreateFromManualSpec.run(
+    outcome = Epics::Services::CreateFromManualSpec.run(
       user: current_user,
       repository: Repository.find(params[:repository_id]),
       tasks_json: params[:tasks_json],
@@ -758,7 +758,7 @@ end
 ## 9. Implementation Priority Roadmap
 
 ### **IMMEDIATE (Complete Phase 5)**
-1. ✅ `Tasks::UpdateStatus` - Already implemented
+1. ✅ `Tasks::Services::UpdateStatus` - Already implemented
 2. ✅ `Tasks::ExecuteJob` - Already implemented
 3. ❌ **Implement `Tasks::MergeJob`** - CRITICAL for orchestration
 4. ❌ **Add webhook signature verification** - Security critical

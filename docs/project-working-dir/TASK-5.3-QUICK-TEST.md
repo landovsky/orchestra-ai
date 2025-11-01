@@ -10,7 +10,7 @@ epic = Epic.create!(user: user, repository: repo, title: "Test", base_branch: "m
 task = Task.create!(epic: epic, description: "Test webhook", position: 0, status: :running)
 
 # 2. Simulate FINISHED webhook
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'pr_open',
   pr_url: 'https://github.com/test/repo/pull/123',
@@ -54,11 +54,11 @@ curl -X POST http://localhost:3000/webhooks/cursor/1 \
 
 ## Key Test Points
 
-✓ Task transitions to `pr_open`  
-✓ PR URL is saved  
-✓ Log message is appended  
-✓ Handles missing PR URL gracefully  
-✓ Supports multiple PR URL formats  
+✓ Task transitions to `pr_open`
+✓ PR URL is saved
+✓ Log message is appended
+✓ Handles missing PR URL gracefully
+✓ Supports multiple PR URL formats
 
 ## Integration Test Scenario
 
@@ -70,10 +70,10 @@ task = Task.create!(epic: epic, description: "Feature X", position: 0, status: :
 task.update!(status: :running, cursor_agent_id: 'agent_123', branch_name: 'cursor/feature-x')
 
 # 2. Webhook RUNNING (optional)
-Tasks::UpdateStatus.run(task: task, new_status: 'running', log_message: 'Agent running')
+Tasks::Services::UpdateStatus.run(task: task, new_status: 'running', log_message: 'Agent running')
 
 # 3. Webhook FINISHED (THIS TASK)
-Tasks::UpdateStatus.run(
+Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'pr_open',
   pr_url: 'https://github.com/user/repo/pull/42',
@@ -96,10 +96,10 @@ Extract status from payload
   ↓
 Case status.upcase
   when 'FINISHED' → handle_finished_status
-  when 'RUNNING'  → handle_running_status  
+  when 'RUNNING'  → handle_running_status
   when 'ERROR'    → handle_error_status
   ↓
-Update task via Tasks::UpdateStatus interaction
+Update task via Tasks::Services::UpdateStatus interaction
   ↓
 Return JSON: { success: true, task_id: X, status: "FINISHED" }
 ```

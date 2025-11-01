@@ -1,11 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Test script for Tasks::UpdateStatus interaction
+# Test script for Tasks::Services::UpdateStatus interaction
 # Run from Rails console: `load 'script/test_update_status_interaction.rb'`
 # Or from command line: `rails runner script/test_update_status_interaction.rb`
 
-puts "=== Testing Tasks::UpdateStatus Interaction ==="
+puts "=== Testing Tasks::Services::UpdateStatus Interaction ==="
 puts
 
 # Setup test data
@@ -52,7 +52,7 @@ puts
 
 # Test 1: Basic status update
 puts "2. Testing basic status update..."
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'running'
 )
@@ -67,7 +67,7 @@ puts
 
 # Test 2: Status update with log message
 puts "3. Testing status update with log message..."
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'running',
   log_message: 'Cursor agent is launching...'
@@ -86,7 +86,7 @@ puts
 # Test 3: Status update with PR URL
 puts "4. Testing status update with PR URL..."
 pr_url = 'https://github.com/test/repo/pull/123'
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'pr_open',
   log_message: 'PR has been created',
@@ -107,12 +107,12 @@ puts
 # Test 4: Multiple log appends
 puts "5. Testing multiple log appends..."
 ['merging', 'completed'].each_with_index do |status, index|
-  outcome = Tasks::UpdateStatus.run(
+  outcome = Tasks::Services::UpdateStatus.run(
     task: task,
     new_status: status,
     log_message: "Status changed to #{status}"
   )
-  
+
   unless outcome.valid?
     puts "   ✗ Failed at #{status}: #{outcome.errors.full_messages.join(', ')}"
     exit 1
@@ -136,7 +136,7 @@ puts
 
 # Test 6: Invalid status
 puts "7. Testing invalid status (should fail)..."
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'invalid_status'
 )
@@ -161,17 +161,17 @@ task2 = Task.create!(
 
 workflow_statuses = ['running', 'pr_open', 'merging', 'completed']
 workflow_statuses.each do |status|
-  outcome = Tasks::UpdateStatus.run(
+  outcome = Tasks::Services::UpdateStatus.run(
     task: task2,
     new_status: status,
     log_message: "Transitioning to #{status}"
   )
-  
+
   unless outcome.valid?
     puts "   ✗ Failed at #{status}: #{outcome.errors.full_messages.join(', ')}"
     exit 1
   end
-  
+
   puts "   ✓ #{status.upcase}: #{task2.reload.status}"
 end
 puts
@@ -186,7 +186,7 @@ task3 = Task.create!(
 )
 
 # Empty log message should not append anything
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task3,
   new_status: 'running',
   log_message: ''
@@ -199,7 +199,7 @@ else
 end
 
 # Empty PR URL should not update
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task3,
   new_status: 'pr_open',
   pr_url: ''

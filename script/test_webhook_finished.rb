@@ -64,7 +64,7 @@ pr_url = 'https://github.com/test/webhook-repo/pull/123'
 # Simulate webhook payload
 class FakeWebhookRequest
   attr_reader :params
-  
+
   def initialize(task_id, payload)
     @params = payload.merge(
       controller: 'webhooks',
@@ -94,8 +94,8 @@ pr_url_extracted = payload.dig(:target, :prUrl)
 puts "   Extracted status: #{status}"
 puts "   Extracted PR URL: #{pr_url_extracted}"
 
-# Call the Tasks::UpdateStatus interaction directly
-outcome = Tasks::UpdateStatus.run(
+# Call the Tasks::Services::UpdateStatus interaction directly
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'pr_open',
   log_message: "Cursor agent finished. PR created: #{pr_url_extracted}",
@@ -134,7 +134,7 @@ payload2 = {
 }
 
 pr_url_extracted2 = payload2.dig(:target, :pr_url) || payload2.dig(:target, :prUrl)
-outcome2 = Tasks::UpdateStatus.run(
+outcome2 = Tasks::Services::UpdateStatus.run(
   task: task2,
   new_status: 'pr_open',
   log_message: "Cursor agent finished. PR created: #{pr_url_extracted2}",
@@ -167,7 +167,7 @@ payload3 = {
 }
 
 pr_url_extracted3 = nil
-outcome3 = Tasks::UpdateStatus.run(
+outcome3 = Tasks::Services::UpdateStatus.run(
   task: task3,
   new_status: 'pr_open',
   log_message: "Cursor agent finished. PR created: #{pr_url_extracted3 || 'URL not provided'}",
@@ -194,7 +194,7 @@ task4 = Task.create!(
   status: :pending
 )
 
-outcome4 = Tasks::UpdateStatus.run(
+outcome4 = Tasks::Services::UpdateStatus.run(
   task: task4,
   new_status: 'running',
   log_message: 'Cursor agent is now running'
@@ -219,7 +219,7 @@ task5 = Task.create!(
 )
 
 error_message = "Agent encountered an error during execution"
-outcome5 = Tasks::UpdateStatus.run(
+outcome5 = Tasks::Services::UpdateStatus.run(
   task: task5,
   new_status: 'failed',
   log_message: "Cursor agent failed: #{error_message}"

@@ -8,8 +8,8 @@ Test the epic dashboard from Rails console:
 # 1. Ensure you have a user and repository
 user = User.first || User.create!(email: 'test@example.com', password: 'password123')
 repo = Repository.first || Repository.create!(
-  user: user, 
-  name: 'test-repo', 
+  user: user,
+  name: 'test-repo',
   github_url: 'https://github.com/user/test-repo'
 )
 
@@ -20,7 +20,7 @@ tasks = [
   "Task 3: Deploy to production"
 ]
 
-result = Epics::CreateFromManualSpec.run!(
+result = Epics::Services::CreateFromManualSpec.run!(
   user: user,
   repository: repo,
   tasks_json: tasks.to_json,

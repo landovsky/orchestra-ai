@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
+RSpec.describe Epics::Services::CreateFromManualSpec, type: :interaction do
   let(:user) { create(:user) }
   let(:repository) { create(:repository, user: user) }
   let(:cursor_credential) { create(:credential, user: user, service_name: 'cursor_agent') }
@@ -51,7 +51,7 @@ RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
 
         expect(outcome).to be_valid
         tasks = outcome.result[:tasks]
-        
+
         expect(tasks[0].position).to eq(0)
         expect(tasks[1].position).to eq(1)
         expect(tasks[2].position).to eq(2)
@@ -67,11 +67,11 @@ RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
 
         expect(outcome).to be_valid
         epic = outcome.result[:epic]
-        
+
         # Reload to ensure we're getting from DB
         epic.reload
         ordered_tasks = epic.tasks.ordered
-        
+
         expect(ordered_tasks.first.description).to eq('Task 1: Setup database')
         expect(ordered_tasks.second.description).to eq('Task 2: Add API endpoints')
         expect(ordered_tasks.third.description).to eq('Task 3: Write tests')
@@ -305,7 +305,7 @@ RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
     context 'with large task arrays' do
       it 'handles 10 tasks correctly' do
         large_task_list = (1..10).map { |i| "Task #{i}: Do something" }
-        
+
         outcome = described_class.run(
           user: user,
           repository: repository,
@@ -315,7 +315,7 @@ RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
 
         expect(outcome).to be_valid
         expect(outcome.result[:tasks].size).to eq(10)
-        
+
         # Verify positions are sequential
         positions = outcome.result[:tasks].map(&:position)
         expect(positions).to eq((0..9).to_a)

@@ -43,7 +43,7 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
       before { task.update!(status: :running) }
 
       it 'does not update status' do
-        expect(Tasks::UpdateStatus).not_to receive(:run)
+        expect(Tasks::Services::UpdateStatus).not_to receive(:run)
 
         outcome = described_class.run(task: task, payload: payload)
 
@@ -73,7 +73,7 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
           before { task.update!(status: status) }
 
           it 'does not update status' do
-            expect(Tasks::UpdateStatus).not_to receive(:run)
+            expect(Tasks::Services::UpdateStatus).not_to receive(:run)
 
             outcome = described_class.run(task: task, payload: payload)
 
@@ -99,7 +99,7 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
 
     context 'when status update fails' do
       it 'returns invalid outcome with error' do
-        allow(Tasks::UpdateStatus).to receive(:run).and_return(
+        allow(Tasks::Services::UpdateStatus).to receive(:run).and_return(
           double(valid?: false, errors: double(full_messages: ['Update failed']))
         )
 
@@ -110,7 +110,7 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
       end
 
       it 'logs error message' do
-        allow(Tasks::UpdateStatus).to receive(:run).and_return(
+        allow(Tasks::Services::UpdateStatus).to receive(:run).and_return(
           double(valid?: false, errors: double(full_messages: ['Update failed']))
         )
 

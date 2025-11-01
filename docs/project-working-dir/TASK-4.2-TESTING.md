@@ -1,7 +1,7 @@
-# Task 4.2: Tasks::UpdateStatus Interaction - Testing Guide
+# Task 4.2: Tasks::Services::UpdateStatus Interaction - Testing Guide
 
 ## Overview
-This document provides instructions for testing the `Tasks::UpdateStatus` interaction, which handles task status updates with logging and broadcasting functionality.
+This document provides instructions for testing the `Tasks::Services::UpdateStatus` interaction, which handles task status updates with logging and broadcasting functionality.
 
 ## Implementation Summary
 
@@ -87,7 +87,7 @@ task = Task.create!(
 )
 
 # Test 1: Update status
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running'
 )
@@ -97,7 +97,7 @@ task.reload.status
 
 #### Status Update with Log Message
 ```ruby
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running',
   log_message: "Starting Cursor agent..."
@@ -108,7 +108,7 @@ task.reload.debug_log
 
 #### Status Update with PR URL
 ```ruby
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'pr_open',
   log_message: "PR created successfully",
@@ -123,21 +123,21 @@ task.debug_log     # Shows both log entries
 #### Multiple Log Appends
 ```ruby
 # First update
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running',
   log_message: "Agent started"
 )
 
 # Second update
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'pr_open',
   log_message: "PR created"
 )
 
 # Third update
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'completed',
   log_message: "PR merged"
@@ -150,7 +150,7 @@ task.reload.debug_log
 
 #### Test Invalid Status
 ```ruby
-outcome = Tasks::UpdateStatus.run(
+outcome = Tasks::Services::UpdateStatus.run(
   task: task,
   new_status: 'invalid_status'
 )
@@ -190,7 +190,7 @@ Note: Broadcasting errors are logged but don't fail the transaction.
 
 All acceptance criteria from Task 4.2 have been met:
 
-✅ **Tasks::UpdateStatus interaction created** with:
+✅ **Tasks::Services::UpdateStatus interaction created** with:
   - Status update functionality
   - Optional log message appending
   - Optional PR URL updates

@@ -1,4 +1,4 @@
-module Epics
+module Epics::Services
   class CreateFromManualSpec < ActiveInteraction::Base
     record :user
     record :repository
@@ -14,7 +14,7 @@ module Epics
     ActiveRecord::Base.transaction do
       # Use provided credential or fall back to user's default
       credential_id = cursor_agent_credential_id || user.default_cursor_agent_credential_id
-      
+
       # Create the Epic
       epic = Epic.create!(
         user: user,

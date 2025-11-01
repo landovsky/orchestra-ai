@@ -121,7 +121,7 @@ RSpec.describe Webhooks::HandleErrorStatus, type: :interaction do
       let(:payload) { { 'error_message' => 'Test error' } }
 
       it 'returns invalid outcome with error' do
-        allow(Tasks::UpdateStatus).to receive(:run).and_return(
+        allow(Tasks::Services::UpdateStatus).to receive(:run).and_return(
           double(valid?: false, errors: double(full_messages: ['Update failed']))
         )
 
@@ -132,7 +132,7 @@ RSpec.describe Webhooks::HandleErrorStatus, type: :interaction do
       end
 
       it 'logs error message' do
-        allow(Tasks::UpdateStatus).to receive(:run).and_return(
+        allow(Tasks::Services::UpdateStatus).to receive(:run).and_return(
           double(valid?: false, errors: double(full_messages: ['Update failed']))
         )
 

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Tasks::UpdateStatus, type: :interaction do
+RSpec.describe Tasks::Services::UpdateStatus, type: :interaction do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { create(:user) }

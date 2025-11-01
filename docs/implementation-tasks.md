@@ -64,12 +64,12 @@
 
 **Goal:** Create Epics and Tasks manually, test execution flow from console.
 
-### Task 4.1: Epics::CreateFromManualSpec Interaction
+### Task 4.1: Epics::Services::CreateFromManualSpec Interaction
 - **Deliverable:** Working interaction class
 - **Test from console:**
   ```ruby
   tasks = ["Task 1: Do X", "Task 2: Do Y", "Task 3: Do Z"]
-  result = Epics::CreateFromManualSpec.run!(
+  result = Epics::Services::CreateFromManualSpec.run!(
     user: user,
     repository: repo,
     tasks_json: tasks.to_json,
@@ -82,12 +82,12 @@
   ```
 - **AC:** Can create Epic with tasks from console
 
-### Task 4.2: Tasks::UpdateStatus Interaction
+### Task 4.2: Tasks::Services::UpdateStatus Interaction
 - **Deliverable:** Status update with logging and broadcasting
 - **Test from console:**
   ```ruby
   task = epic.tasks.first
-  Tasks::UpdateStatus.run!(
+  Tasks::Services::UpdateStatus.run!(
     task: task,
     new_status: 'running',
     log_message: "Starting Cursor agent..."
@@ -169,7 +169,7 @@
 
 ### Task 6.2: EpicsController#create (Manual Spec)
 - **Deliverable:** Create action calls interaction
-- **Flow:** Submit → Epics::CreateFromManualSpec → Redirect to show
+- **Flow:** Submit → Epics::Services::CreateFromManualSpec → Redirect to show
 - **AC:** Epic created, redirects to `/epics/:id`
 
 ### Task 6.3: EpicsController#show (Basic, No Turbo)
@@ -235,7 +235,7 @@
 - **Change:** Add `<%= turbo_stream_from "epic_#{@epic.id}" %>`
 - **AC:** Page subscribes to updates
 
-### Task 8.2: Broadcasting from Tasks::UpdateStatus
+### Task 8.2: Broadcasting from Tasks::Services::UpdateStatus
 - **Deliverable:** Broadcast status changes
 - **Implementation:**
   ```ruby

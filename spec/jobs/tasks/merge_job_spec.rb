@@ -10,7 +10,7 @@ RSpec.describe Tasks::MergeJob, type: :job do
   describe '#perform' do
     context 'with successful merge' do
       it 'delegates to MergeFinishedBranch interaction' do
-        expect(Tasks::MergeFinishedBranch).to receive(:run).with(task: task).and_return(
+        expect(Tasks::Services::MergeFinishedBranch).to receive(:run).with(task: task).and_return(
           double(valid?: true, result: { task: task, merge_sha: 'abc123' })
         )
 
@@ -18,7 +18,7 @@ RSpec.describe Tasks::MergeJob, type: :job do
       end
 
       it 'logs success message' do
-        allow(Tasks::MergeFinishedBranch).to receive(:run).and_return(
+        allow(Tasks::Services::MergeFinishedBranch).to receive(:run).and_return(
           double(valid?: true, result: { task: task, merge_sha: 'abc123' })
         )
         expect(Rails.logger).to receive(:info).with(/Merge completed successfully/)
@@ -27,7 +27,7 @@ RSpec.describe Tasks::MergeJob, type: :job do
       end
 
       it 'does not raise error on success' do
-        allow(Tasks::MergeFinishedBranch).to receive(:run).and_return(
+        allow(Tasks::Services::MergeFinishedBranch).to receive(:run).and_return(
           double(valid?: true, result: { task: task, merge_sha: 'abc123' })
         )
 
@@ -42,7 +42,7 @@ RSpec.describe Tasks::MergeJob, type: :job do
       let(:failed_outcome) { double(valid?: false, errors: double(full_messages: error_messages)) }
 
       before do
-        allow(Tasks::MergeFinishedBranch).to receive(:run).and_return(failed_outcome)
+        allow(Tasks::Services::MergeFinishedBranch).to receive(:run).and_return(failed_outcome)
       end
 
       it 'logs error message' do
@@ -80,7 +80,7 @@ RSpec.describe Tasks::MergeJob, type: :job do
       end
 
       it 'can be performed immediately' do
-        allow(Tasks::MergeFinishedBranch).to receive(:run).and_return(
+        allow(Tasks::Services::MergeFinishedBranch).to receive(:run).and_return(
           double(valid?: true, result: { task: task, merge_sha: 'abc123' })
         )
 

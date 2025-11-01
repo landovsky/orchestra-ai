@@ -1,7 +1,7 @@
-# Task 4.1: Epics::CreateFromManualSpec Interaction - COMPLETED
+# Task 4.1: Epics::Services::CreateFromManualSpec Interaction - COMPLETED
 
 ## Overview
-Created a working interaction class `Epics::CreateFromManualSpec` that creates an Epic with tasks from console input, with proper task positioning and comprehensive test coverage.
+Created a working interaction class `Epics::Services::CreateFromManualSpec` that creates an Epic with tasks from console input, with proper task positioning and comprehensive test coverage.
 
 ## Files Created
 
@@ -90,7 +90,7 @@ repo = Repository.find_or_create_by(github_credential: github_credential,
                                     github_url: 'https://github.com/landovsky/orchestra-ai',
                                     name: 'Orchestra.ai',
                                     user: current_user)
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: current_user,
   repository: repo,
   tasks_json: [
@@ -118,7 +118,7 @@ end
 ```ruby
 cursor_cred = Credential.find_by(user: current_user, service_name: 'cursor_agent')
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: current_user,
   repository: repo,
   tasks_json: tasks_array.to_json,
@@ -136,7 +136,7 @@ tasks = [
   "Create notification system"
 ]
 
-result = Epics::CreateFromManualSpec.run!(
+result = Epics::Services::CreateFromManualSpec.run!(
   user: User.first,
   repository: Repository.first,
   tasks_json: tasks.to_json
@@ -176,7 +176,7 @@ The interaction provides detailed error messages:
 
 ```ruby
 # Invalid JSON
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repo,
   tasks_json: 'not valid json'
@@ -184,7 +184,7 @@ outcome = Epics::CreateFromManualSpec.run(
 # => outcome.errors[:tasks_json] = ["must be valid JSON: unexpected token at 'not valid json'"]
 
 # Empty array
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repo,
   tasks_json: '[]'
@@ -192,7 +192,7 @@ outcome = Epics::CreateFromManualSpec.run(
 # => outcome.errors[:tasks_json] = ["must contain at least one task"]
 
 # Non-string task
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repo,
   tasks_json: '["Task 1", 123, "Task 3"]'
@@ -204,7 +204,7 @@ outcome = Epics::CreateFromManualSpec.run(
 
 This interaction follows the specification in `docs/spec-orchestrator.md`:
 
-> **Epics::CreateFromManualSpec**
+> **Epics::Services::CreateFromManualSpec**
 > * Inputs: user, repository, tasks_json (stringified array), base_branch, cursor_agent_credential_id
 > * Logic:
 >   1. Creates Epic with status pending.
@@ -242,7 +242,7 @@ Example controller usage:
 ```ruby
 class EpicsController < ApplicationController
   def create_from_manual_spec
-    outcome = Epics::CreateFromManualSpec.run(
+    outcome = Epics::Services::CreateFromManualSpec.run(
       user: current_user,
       repository: Repository.find(params[:repository_id]),
       tasks_json: params[:tasks].to_json,
@@ -261,7 +261,7 @@ end
 
 ## Summary
 
-✅ Created working `Epics::CreateFromManualSpec` interaction class
+✅ Created working `Epics::Services::CreateFromManualSpec` interaction class
 ✅ Implemented proper task position assignment (0, 1, 2, ...)
 ✅ Added comprehensive validations for inputs
 ✅ Created extensive test suite with 19 test cases

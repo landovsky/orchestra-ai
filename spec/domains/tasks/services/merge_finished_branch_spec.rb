@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Tasks::MergeFinishedBranch, type: :interaction do
+RSpec.describe Tasks::Services::MergeFinishedBranch, type: :interaction do
   let(:user) { create(:user) }
   let(:github_credential) { create(:credential, user: user) }
   let(:repository) { create(:repository, user: user, github_credential: github_credential) }
@@ -130,7 +130,7 @@ RSpec.describe Tasks::MergeFinishedBranch, type: :interaction do
       before do
         allow(github_service).to receive(:merge_pull_request).with(task).and_return(merge_sha)
         allow(github_service).to receive(:delete_branch).with(task).and_return(true)
-        allow(Tasks::UpdateStatus).to receive(:run).and_return(
+        allow(Tasks::Services::UpdateStatus).to receive(:run).and_return(
           double(valid?: false, errors: double(full_messages: ['Status update failed']))
         )
       end

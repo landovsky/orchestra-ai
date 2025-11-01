@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Tasks
+module Tasks::Services
   # MergeFinishedBranch handles the business logic for merging a feature branch
   # into the base branch after a task is completed
   class MergeFinishedBranch < ApplicationInteraction
@@ -35,7 +35,7 @@ module Tasks
       end
 
       # Update task status to merging
-      outcome = Tasks::UpdateStatus.run(
+      outcome = Tasks::Services::UpdateStatus.run(
         task: task,
         new_status: 'merging',
         log_message: "PR merged successfully. SHA: #{merge_sha}"

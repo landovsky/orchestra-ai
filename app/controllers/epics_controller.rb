@@ -12,7 +12,7 @@ class EpicsController < AuthenticatedController
     tasks_array = tasks_text.split("\n").map(&:strip).reject(&:empty?)
 
     # Call the interaction
-    outcome = Epics::CreateFromManualSpec.run(
+    outcome = Epics::Services::CreateFromManualSpec.run(
       user: current_user,
       repository: Repository.find(params[:epic][:repository_id]),
       tasks_json: tasks_array.to_json,

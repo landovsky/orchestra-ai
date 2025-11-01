@@ -15,7 +15,7 @@ Created a comprehensive job that:
 - ✅ Launches the Cursor agent via `CursorAgentService`
 - ✅ Saves the agent ID to `task.cursor_agent_id`
 - ✅ Saves the branch name to `task.branch_name`
-- ✅ Logs all steps using `Tasks::UpdateStatus` interaction
+- ✅ Logs all steps using `Tasks::Services::UpdateStatus` interaction
 - ✅ Handles errors gracefully, marking task as `failed` with error message
 
 ### 2. Test Suite: `spec/jobs/tasks/execute_job_spec.rb`
@@ -76,7 +76,7 @@ Example: `https://your-app.com/webhooks/cursor/123`
 
 The job integrates with:
 1. **CursorAgentService** - To launch the agent
-2. **Tasks::UpdateStatus** - To update task status and log messages
+2. **Tasks::Services::UpdateStatus** - To update task status and log messages
 3. **Task model** - To persist agent_id and branch_name
 
 ### Error Handling
@@ -166,7 +166,7 @@ According to the implementation plan, the next tasks are:
 
 The job depends on:
 - `CursorAgentService` ✅ (already implemented)
-- `Tasks::UpdateStatus` interaction ✅ (already implemented)
+- `Tasks::Services::UpdateStatus` interaction ✅ (already implemented)
 - `Task` model with required fields ✅ (already exists)
 - `Epic` model with cursor_agent_credential ✅ (already exists)
 
@@ -174,7 +174,7 @@ The job depends on:
 
 - The job uses `SecureRandom.hex(4)` to generate unique branch suffixes
 - Webhook URLs are generated using the `APP_URL` environment variable
-- All status updates go through `Tasks::UpdateStatus` to ensure proper logging and broadcasting
+- All status updates go through `Tasks::Services::UpdateStatus` to ensure proper logging and broadcasting
 - The job is designed to be idempotent (can be safely retried)
 - Error handling ensures the task is always left in a valid state
 

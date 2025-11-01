@@ -6,7 +6,7 @@ Create sensible ref name (epic, chore, feature, etc.)
   "ref": "sensible-ref-name",
   "iterations": [
     {
-      "text": "Task 4.1: Epics::CreateFromManualSpec Interaction - Create working interaction class to create Epic with tasks from console. Test with tasks array and verify task positions."
+      "text": "Task 4.1: Epics::Services::CreateFromManualSpec Interaction - Create working interaction class to create Epic with tasks from console. Test with tasks array and verify task positions."
     },
     { ... }
   ]

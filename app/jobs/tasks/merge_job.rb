@@ -4,7 +4,7 @@ module Tasks
   # MergeJob handles the asynchronous merging of a feature branch
   # into the base branch after a task is completed
   #
-  # This job delegates the actual merge logic to Tasks::MergeFinishedBranch
+  # This job delegates the actual merge logic to Tasks::Services::MergeFinishedBranch
   # and is responsible for queuing the merge operation in the background.
   class MergeJob < ApplicationJob
     queue_as :default
@@ -14,9 +14,9 @@ module Tasks
     # @param task_id [Integer] The ID of the task whose branch should be merged
     def perform(task_id)
       task = Task.find(task_id)
-      
+
       # Delegate to the MergeFinishedBranch interaction
-      outcome = Tasks::MergeFinishedBranch.run(task: task)
+      outcome = Tasks::Services::MergeFinishedBranch.run(task: task)
 
       if outcome.valid?
         Rails.logger.info("[MergeJob] Task #{task_id}: Merge completed successfully")

@@ -1,9 +1,9 @@
 #!/usr/bin/env ruby
-# Script to manually test Epics::CreateFromManualSpec interaction
+# Script to manually test Epics::Services::CreateFromManualSpec interaction
 
 require_relative '../config/environment'
 
-puts "Testing Epics::CreateFromManualSpec interaction"
+puts "Testing Epics::Services::CreateFromManualSpec interaction"
 puts "=" * 50
 
 # Create test data
@@ -35,7 +35,7 @@ tasks = [
   "Task 3: Write comprehensive tests"
 ]
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: tasks.to_json,
@@ -45,7 +45,7 @@ outcome = Epics::CreateFromManualSpec.run(
 if outcome.valid?
   epic = outcome.result[:epic]
   created_tasks = outcome.result[:tasks]
-  
+
   puts "✓ Epic created successfully!"
   puts "  ID: #{epic.id}"
   puts "  Title: #{epic.title}"
@@ -56,14 +56,14 @@ if outcome.valid?
   created_tasks.each do |task|
     puts "  [#{task.position}] #{task.description}"
   end
-  
+
   # Verify task ordering from database
   puts "\nVerifying task order from database:"
   epic.reload
   epic.tasks.ordered.each do |task|
     puts "  [#{task.position}] #{task.description}"
   end
-  
+
   puts "\n✓ Test 1 PASSED"
 else
   puts "✗ Test 1 FAILED"
@@ -90,7 +90,7 @@ end
 puts "\n\nTest 3: Testing with invalid JSON"
 puts "-" * 50
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: 'not valid json',
@@ -109,7 +109,7 @@ end
 puts "\n\nTest 4: Testing with empty tasks array"
 puts "-" * 50
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: '[]',
@@ -130,7 +130,7 @@ puts "-" * 50
 
 large_tasks = (1..10).map { |i| "Task #{i}: Implement feature #{i}" }
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: large_tasks.to_json,
@@ -140,7 +140,7 @@ outcome = Epics::CreateFromManualSpec.run(
 if outcome.valid? && outcome.result[:tasks].size == 10
   positions = outcome.result[:tasks].map(&:position)
   expected = (0..9).to_a
-  
+
   if positions == expected
     puts "✓ Created 10 tasks with correct positions"
     puts "  Positions: #{positions.inspect}"

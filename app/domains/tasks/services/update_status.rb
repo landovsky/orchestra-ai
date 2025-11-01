@@ -1,4 +1,4 @@
-module Tasks
+module Tasks::Services
   class UpdateStatus < ActiveInteraction::Base
     record :task
     string :new_status
@@ -41,10 +41,10 @@ module Tasks
     def append_to_debug_log(message)
       timestamp = Time.current.strftime('%Y-%m-%d %H:%M:%S')
       log_entry = "[#{timestamp}] #{message}"
-      
+
       current_log = task.debug_log.to_s
       updated_log = current_log.blank? ? log_entry : "#{current_log}\n#{log_entry}"
-      
+
       task.update!(debug_log: updated_log)
     end
 

@@ -19,7 +19,7 @@ module Tasks
 
       def execute
         # Update task status to running
-        Tasks::UpdateStatus.run!(
+        Tasks::Services::UpdateStatus.run!(
           task: task,
           new_status: 'running',
           log_message: 'Starting task execution...'
@@ -33,7 +33,7 @@ module Tasks
         webhook_url = generate_webhook_url
 
         # Log the launch attempt
-        Tasks::UpdateStatus.run!(
+        Tasks::Services::UpdateStatus.run!(
           task: task,
           new_status: 'running',
           log_message: "Launching Cursor agent for branch: #{branch_name}"
@@ -58,7 +58,7 @@ module Tasks
         )
 
         # Log successful launch
-        Tasks::UpdateStatus.run!(
+        Tasks::Services::UpdateStatus.run!(
           task: task,
           new_status: 'running',
           log_message: "Cursor agent launched successfully. Agent ID: #{agent_id}"
@@ -79,7 +79,7 @@ module Tasks
         Rails.logger.error(e.backtrace.join("\n"))
 
         # Update task status
-        Tasks::UpdateStatus.run!(
+        Tasks::Services::UpdateStatus.run!(
           task: task,
           new_status: 'failed',
           log_message: error_message

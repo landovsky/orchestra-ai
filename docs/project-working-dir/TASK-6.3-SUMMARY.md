@@ -31,14 +31,14 @@ The `show` action in `EpicsController` loads and displays the epic (already exis
 
 ## All Requirements Met
 
-✅ Epic title and status displayed  
-✅ List of tasks with status badges  
-✅ PR links shown when present  
-✅ "Start Epic" button for pending epics  
-✅ "Refresh" button for manual updates  
-✅ No linter errors  
-✅ Consistent with existing code style  
-✅ Responsive, modern UI  
+✅ Epic title and status displayed
+✅ List of tasks with status badges
+✅ PR links shown when present
+✅ "Start Epic" button for pending epics
+✅ "Refresh" button for manual updates
+✅ No linter errors
+✅ Consistent with existing code style
+✅ Responsive, modern UI
 
 ## Testing
 
@@ -56,7 +56,7 @@ Quick test from Rails console:
 user = User.first
 repo = Repository.first
 tasks = ["Task 1: Do X", "Task 2: Do Y", "Task 3: Do Z"]
-result = Epics::CreateFromManualSpec.run!(
+result = Epics::Services::CreateFromManualSpec.run!(
   user: user,
   repository: repo,
   tasks_json: tasks.to_json,
@@ -135,6 +135,6 @@ The dashboard shows:
 
 ---
 
-**Completed:** 2025-10-29  
-**Phase:** Phase 6 - Simple UI (Hard-coded, Manual Refresh)  
+**Completed:** 2025-10-29
+**Phase:** Phase 6 - Simple UI (Hard-coded, Manual Refresh)
 **Next Task:** Task 6.4 - "Start Epic" Button Implementation

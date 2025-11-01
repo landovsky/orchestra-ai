@@ -1,4 +1,4 @@
-# Task 4.2: Tasks::UpdateStatus Interaction - COMPLETED
+# Task 4.2: Tasks::Services::UpdateStatus Interaction - COMPLETED
 
 ## Task Description
 Create status update interaction with logging and broadcasting functionality for task status updates and debug log appending.
@@ -9,7 +9,7 @@ Create status update interaction with logging and broadcasting functionality for
 
 ### ✅ Completed Components
 
-#### 1. Tasks::UpdateStatus Interaction Class
+#### 1. Tasks::Services::UpdateStatus Interaction Class
 **File**: `app/interactions/tasks/update_status.rb`
 
 **Features**:
@@ -22,7 +22,7 @@ Create status update interaction with logging and broadcasting functionality for
 
 **Interface**:
 ```ruby
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,                    # Required: Task object
   new_status: 'running',         # Required: Valid status string
   log_message: 'Message',        # Optional: Log entry
@@ -85,10 +85,10 @@ Tasks::UpdateStatus.run!(
 def append_to_debug_log(message)
   timestamp = Time.current.strftime('%Y-%m-%d %H:%M:%S')
   log_entry = "[#{timestamp}] #{message}"
-  
+
   current_log = task.debug_log.to_s
   updated_log = current_log.blank? ? log_entry : "#{current_log}\n#{log_entry}"
-  
+
   task.update!(debug_log: updated_log)
 end
 ```
@@ -116,20 +116,20 @@ All updates are wrapped in `ActiveRecord::Base.transaction` to ensure atomicity.
 ### From Console
 ```ruby
 # Basic status update
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running'
 )
 
 # With logging
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running',
   log_message: 'Starting Cursor agent...'
 )
 
 # Full update with PR
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'pr_open',
   log_message: 'PR created successfully',
@@ -140,14 +140,14 @@ Tasks::UpdateStatus.run!(
 ### From Jobs/Controllers
 ```ruby
 # In Tasks::ExecuteJob
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'running',
   log_message: "Launching Cursor agent..."
 )
 
 # In Webhooks::CursorController
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'pr_open',
   log_message: "Agent finished, PR created.",
@@ -155,7 +155,7 @@ Tasks::UpdateStatus.run!(
 )
 
 # In Tasks::MergeJob
-Tasks::UpdateStatus.run!(
+Tasks::Services::UpdateStatus.run!(
   task: task,
   new_status: 'completed',
   log_message: "Merge successful."
@@ -164,7 +164,7 @@ Tasks::UpdateStatus.run!(
 
 ## Acceptance Criteria Met
 
-✅ **Create Tasks::UpdateStatus interaction**
+✅ **Create Tasks::Services::UpdateStatus interaction**
 - Inputs: task, new_status, log_message (optional), pr_url (optional)
 - Updates task.status to new_status
 - Updates task.pr_url if provided
@@ -244,11 +244,11 @@ Continue with Phase 4:
   - Start epic from console
   - Update epic status to 'running'
   - Enqueue Tasks::ExecuteJob for first task
-  - Use Tasks::UpdateStatus to update first task
+  - Use Tasks::Services::UpdateStatus to update first task
 
 Then proceed to Phase 5:
 - **Task 5.1**: Tasks::ExecuteJob
-  - Use Tasks::UpdateStatus to mark task as running
+  - Use Tasks::Services::UpdateStatus to mark task as running
   - Launch Cursor agent via CursorAgentService
   - Save agent ID and branch name
 

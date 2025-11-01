@@ -109,7 +109,7 @@ To manually test the epic dashboard:
    user = User.first
    repo = Repository.first
    tasks = ["Task 1: Add feature", "Task 2: Write tests", "Task 3: Deploy"]
-   result = Epics::CreateFromManualSpec.run!(
+   result = Epics::Services::CreateFromManualSpec.run!(
      user: user,
      repository: repo,
      tasks_json: tasks.to_json,

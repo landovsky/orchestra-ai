@@ -24,7 +24,7 @@ Adds `default_cursor_agent_credential_id` to the `users` table:
 ```ruby
 class AddDefaultCursorAgentCredentialToUsers < ActiveRecord::Migration[8.1]
   def change
-    add_reference :users, :default_cursor_agent_credential, 
+    add_reference :users, :default_cursor_agent_credential,
                   foreign_key: { to_table: :credentials }, null: true
   end
 end
@@ -41,7 +41,7 @@ belongs_to :default_cursor_agent_credential, class_name: 'Credential', optional:
 
 ## Business Logic Changes
 
-### `Epics::CreateFromManualSpec`
+### `Epics::Services::CreateFromManualSpec`
 
 Updated to automatically use the user's default credential when none is provided:
 
@@ -50,7 +50,7 @@ def execute
   ActiveRecord::Base.transaction do
     # Use provided credential or fall back to user's default
     credential_id = cursor_agent_credential_id || user.default_cursor_agent_credential_id
-    
+
     # Create the Epic
     epic = Epic.create!(
       # ... other attributes ...
@@ -90,7 +90,7 @@ user.update!(default_cursor_agent_credential: cursor_cred)
 
 ```ruby
 # User has default credential set
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: tasks.to_json,
@@ -108,7 +108,7 @@ outcome.result[:epic].cursor_agent_credential_id == user.default_cursor_agent_cr
 # User has default credential set, but we want to use a different one
 override_cred = user.credentials.cursor_agent.where(name: 'Special Cursor').first
 
-outcome = Epics::CreateFromManualSpec.run(
+outcome = Epics::Services::CreateFromManualSpec.run(
   user: user,
   repository: repository,
   tasks_json: tasks.to_json,
