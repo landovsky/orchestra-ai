@@ -127,6 +127,49 @@ RSpec.describe Epics::CreateFromManualSpec, type: :interaction do
         expect(outcome).to be_valid
         expect(outcome.result[:epic].base_branch).to eq('develop')
       end
+
+      it 'uses default cursor_agent_credential when not explicitly provided' do
+        user.update!(default_cursor_agent_credential: cursor_credential)
+
+        outcome = described_class.run(
+          user: user,
+          repository: repository,
+          tasks_json: tasks_json,
+          base_branch: base_branch
+        )
+
+        expect(outcome).to be_valid
+        expect(outcome.result[:epic].cursor_agent_credential_id).to eq(cursor_credential.id)
+      end
+
+      it 'allows explicit credential to override default' do
+        default_credential = create(:credential, user: user, service_name: 'cursor_agent', name: 'Default Cursor')
+        override_credential = create(:credential, user: user, service_name: 'cursor_agent', name: 'Override Cursor')
+        user.update!(default_cursor_agent_credential: default_credential)
+
+        outcome = described_class.run(
+          user: user,
+          repository: repository,
+          tasks_json: tasks_json,
+          base_branch: base_branch,
+          cursor_agent_credential_id: override_credential.id
+        )
+
+        expect(outcome).to be_valid
+        expect(outcome.result[:epic].cursor_agent_credential_id).to eq(override_credential.id)
+      end
+
+      it 'creates epic without credential when none provided and no default set' do
+        outcome = described_class.run(
+          user: user,
+          repository: repository,
+          tasks_json: tasks_json,
+          base_branch: base_branch
+        )
+
+        expect(outcome).to be_valid
+        expect(outcome.result[:epic].cursor_agent_credential_id).to be_nil
+      end
     end
 
     context 'with invalid inputs' do

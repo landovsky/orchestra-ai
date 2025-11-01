@@ -10,32 +10,35 @@ module Epics
     validate :validate_tasks_json_format
     validate :validate_cursor_agent_credential, if: -> { cursor_agent_credential_id.present? }
 
-    def execute
-      ActiveRecord::Base.transaction do
-        # Create the Epic
-        epic = Epic.create!(
-          user: user,
-          repository: repository,
-          title: generate_title,
-          prompt: "Manual spec with #{parsed_tasks.size} tasks",
-          base_branch: base_branch,
-          cursor_agent_credential_id: cursor_agent_credential_id,
-          status: :pending
+  def execute
+    ActiveRecord::Base.transaction do
+      # Use provided credential or fall back to user's default
+      credential_id = cursor_agent_credential_id || user.default_cursor_agent_credential_id
+      
+      # Create the Epic
+      epic = Epic.create!(
+        user: user,
+        repository: repository,
+        title: generate_title,
+        prompt: "Manual spec with #{parsed_tasks.size} tasks",
+        base_branch: base_branch,
+        cursor_agent_credential_id: credential_id,
+        status: :pending
+      )
+
+      # Create Tasks with positions
+      tasks = parsed_tasks.each_with_index.map do |task_description, index|
+        Task.create!(
+          epic: epic,
+          description: task_description,
+          position: index
         )
-
-        # Create Tasks with positions
-        tasks = parsed_tasks.each_with_index.map do |task_description, index|
-          Task.create!(
-            epic: epic,
-            description: task_description,
-            position: index
-          )
-        end
-
-        # Return both epic and tasks
-        { epic: epic, tasks: tasks }
       end
+
+      # Return both epic and tasks
+      { epic: epic, tasks: tasks }
     end
+  end
 
     private
 

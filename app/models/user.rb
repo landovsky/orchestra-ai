@@ -8,4 +8,6 @@ class User < ApplicationRecord
   has_many :credentials, dependent: :destroy
   has_many :epics, dependent: :destroy
   has_many :notification_channels, dependent: :destroy
+  
+  belongs_to :default_cursor_agent_credential, class_name: 'Credential', optional: true
 end

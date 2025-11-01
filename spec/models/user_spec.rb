@@ -6,6 +6,7 @@ RSpec.describe User, type: :model do
     it { is_expected.to have_many(:repositories).dependent(:destroy) }
     it { is_expected.to have_many(:epics).dependent(:destroy) }
     it { is_expected.to have_many(:notification_channels).dependent(:destroy) }
+    it { is_expected.to belong_to(:default_cursor_agent_credential).class_name('Credential').optional }
   end
 
   describe 'validations' do
@@ -93,6 +94,31 @@ RSpec.describe User, type: :model do
       user = create(:user, password: 'password123')
       expect(user.encrypted_password).not_to be_blank
       expect(user.encrypted_password).not_to eq('password123')
+    end
+  end
+
+  describe 'default_cursor_agent_credential' do
+    let(:user) { create(:user) }
+    let(:cursor_credential) { create(:credential, user: user, service_name: 'cursor_agent') }
+
+    it 'can have a default cursor agent credential' do
+      user.update!(default_cursor_agent_credential: cursor_credential)
+      expect(user.default_cursor_agent_credential).to eq(cursor_credential)
+    end
+
+    it 'can be created without a default cursor agent credential' do
+      expect(user.default_cursor_agent_credential).to be_nil
+    end
+
+    it 'can update the default cursor agent credential' do
+      first_credential = create(:credential, user: user, service_name: 'cursor_agent', name: 'First')
+      second_credential = create(:credential, user: user, service_name: 'cursor_agent', name: 'Second')
+      
+      user.update!(default_cursor_agent_credential: first_credential)
+      expect(user.default_cursor_agent_credential).to eq(first_credential)
+      
+      user.update!(default_cursor_agent_credential: second_credential)
+      expect(user.default_cursor_agent_credential).to eq(second_credential)
     end
   end
 end
