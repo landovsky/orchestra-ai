@@ -8,6 +8,11 @@ module Webhooks
     record :task
 
     validates :task, presence: true
+    validate :payload_not_nil
+
+    def payload_not_nil
+      errors.add(:payload, "can't be blank") if payload.nil?
+    end
 
     def execute
       # Extract status from payload

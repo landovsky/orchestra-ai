@@ -149,9 +149,10 @@ RSpec.describe Webhooks::ProcessCursorStatus, type: :interaction do
       end
 
       it 'requires payload' do
-        expect {
-          described_class.run(task: task, payload: nil)
-        }.to raise_error(ActiveInteraction::InvalidInteractionError)
+        outcome = described_class.run(task: task, payload: nil)
+
+        expect(outcome).not_to be_valid
+        expect(outcome.errors[:payload]).to be_present
       end
     end
 

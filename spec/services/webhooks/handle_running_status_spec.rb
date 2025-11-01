@@ -89,6 +89,7 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
           end
 
           it 'logs info about current status' do
+            expect(Rails.logger).to receive(:info).with(/Handling RUNNING status/)
             expect(Rails.logger).to receive(:info).with(/Already in #{status} status/)
 
             described_class.run(task: task, payload: payload)
@@ -129,9 +130,10 @@ RSpec.describe Webhooks::HandleRunningStatus, type: :interaction do
       end
 
       it 'requires payload' do
-        expect {
-          described_class.run(task: task, payload: nil)
-        }.to raise_error(ActiveInteraction::InvalidInteractionError)
+        outcome = described_class.run(task: task, payload: nil)
+
+        expect(outcome).not_to be_valid
+        expect(outcome.errors[:payload]).to be_present
       end
     end
   end

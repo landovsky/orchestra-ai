@@ -49,9 +49,10 @@ RSpec.describe Webhooks::HandleFinishedStatus, type: :interaction do
       end
 
       it 'logs info messages' do
-        expect(Rails.logger).to receive(:info).with(/Handling FINISHED status/)
-        expect(Rails.logger).to receive(:info).with(/Successfully transitioned to pr_open/)
-        expect(Rails.logger).to receive(:info).with(/Merge job enqueued/)
+        allow(Rails.logger).to receive(:info).and_call_original
+        expect(Rails.logger).to receive(:info).with(/Handling FINISHED status/).and_call_original
+        expect(Rails.logger).to receive(:info).with(/Successfully transitioned to pr_open/).and_call_original
+        expect(Rails.logger).to receive(:info).with(/Merge job enqueued/).and_call_original
 
         described_class.run(task: task, payload: payload)
       end
@@ -182,9 +183,10 @@ RSpec.describe Webhooks::HandleFinishedStatus, type: :interaction do
       end
 
       it 'requires payload' do
-        expect {
-          described_class.run(task: task, payload: nil)
-        }.to raise_error(ActiveInteraction::InvalidInteractionError)
+        outcome = described_class.run(task: task, payload: nil)
+
+        expect(outcome).not_to be_valid
+        expect(outcome.errors[:payload]).to be_present
       end
     end
   end

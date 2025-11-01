@@ -8,6 +8,11 @@ module Webhooks
     hash :payload, strip: false
 
     validates :task, presence: true
+    validate :payload_not_nil
+
+    def payload_not_nil
+      errors.add(:payload, "can't be blank") if payload.nil?
+    end
 
     def execute
       Rails.logger.info("[Webhook] Task #{task.id}: Handling ERROR status")

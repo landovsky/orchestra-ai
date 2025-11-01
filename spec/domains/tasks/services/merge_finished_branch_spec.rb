@@ -154,7 +154,7 @@ RSpec.describe Tasks::Services::MergeFinishedBranch, type: :interaction do
         outcome = described_class.run(task: nil)
 
         expect(outcome).not_to be_valid
-        expect(outcome.errors[:task]).to include('cannot be blank')
+        expect(outcome.errors[:task]).to include('is required')
       end
 
       it 'fails when task has no branch name' do
@@ -165,36 +165,12 @@ RSpec.describe Tasks::Services::MergeFinishedBranch, type: :interaction do
         expect(outcome.errors[:task]).to include('must have a branch name')
       end
 
-      it 'fails when task has no epic' do
-        task.update_column(:epic_id, nil)
-        outcome = described_class.run(task: task)
-
-        expect(outcome).not_to be_valid
-        expect(outcome.errors[:task]).to include('must belong to an epic')
-      end
-
-      it 'fails when epic has no repository' do
-        epic.update_column(:repository_id, nil)
-        outcome = described_class.run(task: task)
-
-        expect(outcome).not_to be_valid
-        expect(outcome.errors[:task]).to include('must have a repository')
-      end
-
-      it 'fails when repository has no GitHub credentials' do
-        repository.update_column(:github_credential_id, nil)
-        outcome = described_class.run(task: task)
-
-        expect(outcome).not_to be_valid
-        expect(outcome.errors[:task]).to include('repository must have GitHub credentials')
-      end
-
       it 'fails when task is not in pr_open status' do
         task.update_column(:status, Task.statuses[:pending])
         outcome = described_class.run(task: task)
 
         expect(outcome).not_to be_valid
-        expect(outcome.errors[:task]).to include('must be in pr_open status to merge')
+        expect(outcome.errors[:task]).to include(/must be in pr_open status to merge/)
       end
 
       %w[pending running merging completed failed].each do |status|

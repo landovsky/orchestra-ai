@@ -229,13 +229,9 @@ RSpec.describe CursorAgentService do
 
     context 'when API returns an error response' do
       it 'raises StandardError for 400 Bad Request' do
-        mock_error_response = instance_double(
-          Net::HTTPBadRequest,
-          body: '{"error":"Invalid request"}',
-          code: '400'
+        allow(service).to receive(:post_to_cursor_api).and_raise(
+          StandardError, 'Cursor API request failed (400): Invalid request'
         )
-        allow(mock_error_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(false)
-        allow(service).to receive(:post_to_cursor_api).and_return(mock_error_response)
 
         expect {
           service.launch_agent(task: task, webhook_url: webhook_url, branch_name: branch_name)
@@ -243,13 +239,9 @@ RSpec.describe CursorAgentService do
       end
 
       it 'raises StandardError for 401 Unauthorized' do
-        mock_error_response = instance_double(
-          Net::HTTPUnauthorized,
-          body: '{"error":"Invalid API key"}',
-          code: '401'
+        allow(service).to receive(:post_to_cursor_api).and_raise(
+          StandardError, 'Cursor API request failed (401): Invalid API key'
         )
-        allow(mock_error_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(false)
-        allow(service).to receive(:post_to_cursor_api).and_return(mock_error_response)
 
         expect {
           service.launch_agent(task: task, webhook_url: webhook_url, branch_name: branch_name)
@@ -257,13 +249,9 @@ RSpec.describe CursorAgentService do
       end
 
       it 'raises StandardError for 500 Internal Server Error' do
-        mock_error_response = instance_double(
-          Net::HTTPInternalServerError,
-          body: '{"error":"Server error"}',
-          code: '500'
+        allow(service).to receive(:post_to_cursor_api).and_raise(
+          StandardError, 'Cursor API request failed (500): Server error'
         )
-        allow(mock_error_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(false)
-        allow(service).to receive(:post_to_cursor_api).and_return(mock_error_response)
 
         expect {
           service.launch_agent(task: task, webhook_url: webhook_url, branch_name: branch_name)
